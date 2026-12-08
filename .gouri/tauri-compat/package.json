@@ -1,0 +1,120 @@
+{
+  "name": "@gouri-apps/tauri-compat",
+  "version": "0.1.0",
+  "description": "Zero-rewrite @tauri-apps/api and Tauri v2 plugin compatibility shim for Gouri",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./core": {
+      "types": "./core.d.ts",
+      "import": "./core.js",
+      "default": "./core.js"
+    },
+    "./event": {
+      "types": "./event.d.ts",
+      "import": "./event.js",
+      "default": "./event.js"
+    },
+    "./window": {
+      "types": "./window.d.ts",
+      "import": "./window.js",
+      "default": "./window.js"
+    },
+    "./webviewWindow": {
+      "types": "./webviewWindow.d.ts",
+      "import": "./webviewWindow.js",
+      "default": "./webviewWindow.js"
+    },
+    "./webview": {
+      "types": "./webview.d.ts",
+      "import": "./webview.js",
+      "default": "./webview.js"
+    },
+    "./app": {
+      "types": "./app.d.ts",
+      "import": "./app.js",
+      "default": "./app.js"
+    },
+    "./path": {
+      "types": "./path.d.ts",
+      "import": "./path.js",
+      "default": "./path.js"
+    },
+    "./plugin-dialog": {
+      "types": "./plugin-dialog.d.ts",
+      "import": "./plugin-dialog.js",
+      "default": "./plugin-dialog.js"
+    },
+    "./plugin-fs": {
+      "types": "./plugin-fs.d.ts",
+      "import": "./plugin-fs.js",
+      "default": "./plugin-fs.js"
+    },
+    "./plugin-clipboard": {
+      "types": "./plugin-clipboard.d.ts",
+      "import": "./plugin-clipboard.js",
+      "default": "./plugin-clipboard.js"
+    },
+    "./plugin-clipboard-manager": {
+      "types": "./plugin-clipboard.d.ts",
+      "import": "./plugin-clipboard.js",
+      "default": "./plugin-clipboard.js"
+    },
+    "./plugin-shell": {
+      "types": "./plugin-shell.d.ts",
+      "import": "./plugin-shell.js",
+      "default": "./plugin-shell.js"
+    },
+    "./plugin-process": {
+      "types": "./plugin-process.d.ts",
+      "import": "./plugin-process.js",
+      "default": "./plugin-process.js"
+    },
+    "./plugin-updater": {
+      "types": "./plugin-updater.d.ts",
+      "import": "./plugin-updater.js",
+      "default": "./plugin-updater.js"
+    },
+    "./plugin-notification": {
+      "types": "./plugin-notification.d.ts",
+      "import": "./plugin-notification.js",
+      "default": "./plugin-notification.js"
+    },
+    "./plugin-os": {
+      "types": "./plugin-os.d.ts",
+      "import": "./plugin-os.js",
+      "default": "./plugin-os.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "core": ["./core.d.ts"],
+      "event": ["./event.d.ts"],
+      "window": ["./window.d.ts"],
+      "webviewWindow": ["./webviewWindow.d.ts"],
+      "webview": ["./webview.d.ts"],
+      "app": ["./app.d.ts"],
+      "path": ["./path.d.ts"],
+      "plugin-dialog": ["./plugin-dialog.d.ts"],
+      "plugin-fs": ["./plugin-fs.d.ts"],
+      "plugin-clipboard": ["./plugin-clipboard.d.ts"],
+      "plugin-clipboard-manager": ["./plugin-clipboard.d.ts"],
+      "plugin-shell": ["./plugin-shell.d.ts"],
+      "plugin-process": ["./plugin-process.d.ts"],
+      "plugin-updater": ["./plugin-updater.d.ts"],
+      "plugin-notification": ["./plugin-notification.d.ts"],
+      "plugin-os": ["./plugin-os.d.ts"]
+    }
+  },
+  "scripts": {
+    "test": "node --test ./test.mjs"
+  },
+  "license": "MIT"
+}

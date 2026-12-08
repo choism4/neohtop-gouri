@@ -1,0 +1,3860 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="catppuccin">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>NeoHtop — Your system. In plain sight.</title>
+    <meta
+      name="description"
+      content="A free, open-source system monitor for macOS, Linux and Windows. Explore processes, GPU stats, resource charts, 24 themes and a menu-bar companion."
+    />
+    <link rel="canonical" href="https://abdenasser.github.io/neohtop/" />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href="index.md"
+      title="Markdown version"
+    />
+    <link rel="describedby" href="llms.txt" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/neohtop-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NeoHtop" />
+    <meta property="og:url" content="https://abdenasser.github.io/neohtop/" />
+    <meta
+      property="og:title"
+      content="NeoHtop — Your system. In plain sight."
+    />
+    <meta
+      property="og:description"
+      content="A free, open-source system monitor for macOS, Linux and Windows. Explore processes, GPU stats, resource charts, 24 themes and a menu-bar companion."
+    />
+    <meta
+      property="og:image"
+      content="https://abdenasser.github.io/neohtop/assets/neohtop-desktop.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="900" />
+    <meta
+      property="og:image:alt"
+      content="NeoHtop in Catppuccin with resource charts and a searchable process table"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@__abdenasser" />
+    <meta
+      name="twitter:title"
+      content="NeoHtop — Your system. In plain sight."
+    />
+    <meta
+      name="twitter:description"
+      content="A free, open-source system monitor for macOS, Linux and Windows. Explore processes, GPU stats, resource charts, 24 themes and a menu-bar companion."
+    />
+    <meta
+      name="twitter:image"
+      content="https://abdenasser.github.io/neohtop/assets/neohtop-desktop.png"
+    />
+    <link rel="stylesheet" href="assets/site-style-CZe5rjiX.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "NeoHtop",
+            "url": "https://abdenasser.github.io/neohtop/"
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "NeoHtop",
+            "softwareVersion": "1.3.0",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": ["macOS", "Linux", "Windows"],
+            "description": "A free, open-source system monitor for macOS, Linux and Windows. Explore processes, GPU stats, resource charts, 24 themes and a menu-bar companion.",
+            "url": "https://abdenasser.github.io/neohtop/",
+            "license": "https://github.com/Abdenasser/neohtop/blob/main/LICENSE",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "image": "https://abdenasser.github.io/neohtop/assets/neohtop-desktop.png"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does NeoHtop send analytics?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Official v1.3.0 builds send a basic app-open count and version without a persistent identifier. Optional feature usage is off by default in Settings → Privacy. Process and system readings stay local. See the Privacy link for details; website analytics is separate."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is NeoHtop free? Do I need an account?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "NeoHtop is free, MIT-licensed and open source. Local desktop monitoring requires no account or cloud subscription. Pro is postponed and is not available to buy or install."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will it read my graphics card?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "GPU support depends on your operating system and driver. NeoHtop reads macOS IORegistry, AMD sysfs and NVIDIA NVML, with DXGI/DRM inventory for other adapters. Missing counters stay unavailable. Per-process GPU engine accounting is limited to supported Linux DRM drivers."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are all 24 themes still here?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The original themes remain, including Catppuccin, Dracula, Nord, Tokyo Night, light palettes, retro choices and High Contrast. Glassy needs supported native effects on macOS or Windows."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What does the menu-bar companion do?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It shows CPU, RAM, GPU, network, free storage and the five busiest processes. It shares samples, pause and themes with the main window, and stops polling while hidden. Tray behavior varies by Linux desktop."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does this include process trees and local-port search?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Version 1.3.0 includes expandable families with combined CPU/RAM and explicit :3000 or port:443 searches. Family RAM may double-count shared pages, and socket visibility depends on OS permissions. Older releases can differ."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is it different from NeoHtop CLI?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Desktop is the Rust/Tauri/Svelte graphical app. NeoHtop CLI is a separate Go/Charm terminal application. Both are local, open-source monitors with independent feature sets and releases."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <!--[--><a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="site-shell header-row">
+        <a class="brand" href="./" aria-label="NeoHtop home"
+          ><img
+            src="assets/neohtop-icon.png"
+            width="28"
+            height="28"
+            alt=""
+          /><span>NeoHtop</span
+          ><!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 version-badge"
+            ><!---->1.3<!----><!----></span
+          ><!----><!----></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="./#features">Features</a><a href="./#themes">Themes</a
+          ><a href="./#testimonials" class="community-nav">Community</a
+          ><a href="install.html">Install</a
+          ><a
+            href="https://github.com/Abdenasser/neohtop/blob/main/CHANGELOG.md"
+            class="changelog-nav"
+            >Changelog<svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-arrow-up-right lucide-icon size-3"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M7 7h10v10"><!----></path>
+              <!----><!---->
+              <path d="M7 17 17 7"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!----></a
+          >
+        </nav>
+        <!--[0--><a
+          data-slot="button"
+          class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/80 h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+          href="./#download"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-arrow-down lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <path d="M12 5v14"><!----></path>
+            <!----><!---->
+            <path d="m19 12-7 7-7-7"><!----></path>
+            <!----><!--]--><!----></svg
+          ><!---->Download<!----></a
+        ><!--]--><!---->
+      </div>
+    </header>
+    <main id="main">
+      <!--[0-->
+      <div class="cyber-atmosphere" data-ambient="" aria-hidden="true">
+        <div class="ambient-grid ambient-motion"></div>
+        <div class="ambient-glow glow-cyan ambient-motion"></div>
+        <div class="ambient-glow glow-blue ambient-motion"></div>
+        <div class="ambient-scan ambient-motion"></div>
+        <svg
+          class="ambient-circuit"
+          viewBox="0 0 1600 1200"
+          preserveAspectRatio="xMidYMin slice"
+          fill="none"
+        >
+          <path
+            class="circuit-track"
+            d="M1250 0v110l-90 90v165l130 130v185l-85 85v170l100 100v165M220 0v210l90 90v190l-135 135v245l85 85v245"
+          ></path>
+          <path
+            class="circuit-current ambient-motion"
+            pathLength="100"
+            d="M1250 0v110l-90 90v165l130 130v185l-85 85v170l100 100v165"
+          ></path>
+          <path
+            class="circuit-current current-left ambient-motion"
+            pathLength="100"
+            d="M220 0v210l90 90v190l-135 135v245l85 85v245"
+          ></path>
+          <path
+            class="electric-arc ambient-motion"
+            d="M1430 80l-46 108 34-8-74 146 44-18-67 128M145 320l32 86-23-8 51 109-30-10 46 96"
+          ></path>
+        </svg>
+      </div>
+      <section class="site-shell hero">
+        <div class="hero-copy">
+          <a
+            href="https://github.com/Abdenasser/neohtop/releases/tag/v1.3.0"
+            class="release-link"
+            aria-label="Read the NeoHtop 1.3 release notes"
+            ><!----><span
+              data-slot="badge"
+              class="h-5 gap-1 rounded-4xl border px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground release-badge"
+              ><!---->NeoHtop 1.3<span class="badge-divider">//</span
+              ><span class="release-detail">Free &amp; open source</span
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-right lucide-icon size-3"
+                aria-hidden="true"
+              >
+                <!--[--><!---->
+                <path d="M5 12h14"><!----></path>
+                <!----><!---->
+                <path d="m12 5 7 7-7 7"><!----></path>
+                <!----><!--]--><!----></svg
+              ><!----><!----><!----></span
+            ><!----><!----></a
+          >
+          <h1>Your system.<br /><span>In plain sight.</span></h1>
+          <p class="hero-description">
+            A modern system monitor for people who like to look under the
+            hood.<br class="desktop-break" />
+            Find the process. Follow the spike. Keep the essentials in your menu
+            bar.
+          </p>
+          <div class="hero-actions">
+            <!--[0--><a
+              data-slot="button"
+              class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/80 h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 hero-download"
+              href="#download"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-down lucide-icon"
+                aria-hidden="true"
+              >
+                <!--[--><!---->
+                <path d="M12 5v14"><!----></path>
+                <!----><!---->
+                <path d="m19 12-7 7-7-7"><!----></path>
+                <!----><!--]--><!----></svg
+              ><!---->Download NeoHtop<!----></a
+            ><!--]--><!----><!--[0--><a
+              data-slot="button"
+              class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"
+              href="https://github.com/Abdenasser/neohtop"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-up-right lucide-icon"
+                aria-hidden="true"
+              >
+                <!--[--><!---->
+                <path d="M7 7h10v10"><!----></path>
+                <!----><!---->
+                <path d="M7 17 17 7"><!----></path>
+                <!----><!--]--><!----></svg
+              ><!---->Explore the source<!----></a
+            ><!--]--><!---->
+          </div>
+          <p class="hero-footnote">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-check lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M20 6 9 17l-5-5"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!---->Free &amp; open source<span>·</span>macOS, Linux &amp;
+            Windows<span>·</span>No account required
+          </p>
+        </div>
+        <div class="hero-aside" aria-hidden="true">
+          <div class="hero-ghost" data-ambient="">
+            <img
+              src="assets/neohtop-icon.png"
+              width="460"
+              height="460"
+              alt=""
+              style="
+                mask-image: url(&quot;assets/neohtop-icon.png&quot;);
+                mask-mode: luminance;
+                mask-size: 100% 100%;
+              "
+            />
+          </div>
+        </div>
+      </section>
+      <section
+        class="product-stage site-shell-wide light-edge"
+        data-ambient=""
+        aria-label="NeoHtop desktop and menu-bar overview"
+      >
+        <svg class="edge-light" aria-hidden="true" fill="none">
+          <rect class="edge-trail ambient-motion" pathLength="100"></rect>
+          <rect class="edge-comet ambient-motion" pathLength="100"></rect>
+        </svg>
+        <div class="preview-toolbar">
+          <span class="preview-label"
+            ><span class="status-dot"></span>THE REAL APP. YOUR KIND OF
+            DESKTOP.</span
+          >
+          <div class="preview-actions">
+            <div
+              class="preview-controls"
+              data-preview-controls=""
+              hidden=""
+              role="group"
+              aria-label="Preview app screens"
+            >
+              <!--[-1--><button
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+                type="button"
+                aria-pressed="true"
+                data-preview-src="assets/neohtop-desktop.png"
+                data-preview-alt="NeoHtop in Catppuccin, showing CPU, memory and GPU charts, storage, network and processes"
+                data-preview-caption="Catppuccin. The familiar ghost. A fresh desktop."
+              >
+                <!---->Overview<!----></button
+              ><!--]--><!---->
+              <!--[-1--><button
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+                type="button"
+                aria-pressed="false"
+                data-preview-src="screenshots/cpu-details.jpg"
+                data-preview-alt="NeoHtop CPU details with per-core activity and utilization history"
+                data-preview-caption="Every core, with a closer look at the details."
+              >
+                <!---->CPU details<!----></button
+              ><!--]--><!---->
+              <!--[-1--><button
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+                type="button"
+                aria-pressed="false"
+                data-preview-src="screenshots/port-search.jpg"
+                data-preview-alt="NeoHtop finding the process using a local port"
+                data-preview-caption="Find the process behind a port. Try :3000 in the app."
+              >
+                <!---->Port search<!----></button
+              ><!--]--><!---->
+            </div>
+            <!--[-1--><button
+              data-slot="button"
+              class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 motion-toggle"
+              type="button"
+              data-motion-toggle="true"
+              hidden=""
+              aria-label="Ambient animation"
+              aria-pressed="true"
+              title="Pause ambient animation"
+            >
+              <span data-motion-copy="">Motion on</span
+              ><span data-motion-playing="" aria-hidden="true"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-pause lucide-icon size-3"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <rect x="14" y="3" width="5" height="18" rx="1"><!----></rect>
+                  <!----><!---->
+                  <rect x="5" y="3" width="5" height="18" rx="1"><!----></rect>
+                  <!----><!--]--><!----></svg
+                ><!----></span
+              ><span data-motion-paused="" hidden="" aria-hidden="true"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-play lucide-icon size-3"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path
+                    d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+                  >
+                    <!---->
+                  </path>
+                  <!----><!--]--><!----></svg
+                ><!----></span
+              ><!----></button
+            ><!--]--><!---->
+          </div>
+        </div>
+        <figure class="desktop-preview">
+          <img
+            id="product-preview"
+            src="assets/neohtop-desktop.png"
+            alt="NeoHtop in Catppuccin, showing CPU, memory and GPU charts, storage, network and processes"
+            width="1280"
+            height="900"
+            fetchpriority="high"
+          />
+          <figcaption>
+            <span data-preview-caption-text=""
+              >Catppuccin. The familiar ghost. A fresh desktop.</span
+            ><a
+              href="https://github.com/Abdenasser/neohtop/blob/main/docs/screenshots/README.md"
+              >More screenshots<svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-up-right lucide-icon"
+                aria-hidden="true"
+              >
+                <!--[--><!---->
+                <path d="M7 7h10v10"><!----></path>
+                <!----><!---->
+                <path d="M7 17 17 7"><!----></path>
+                <!----><!--]--><!----></svg
+              ><!----></a
+            >
+          </figcaption>
+        </figure>
+        <figure class="companion-preview">
+          <img
+            src="screenshots/menubar-overview-system.png"
+            width="400"
+            height="630"
+            alt="The NeoHtop ghost icon in the macOS menu bar with its rounded resource overview open"
+          />
+          <figcaption>
+            <span class="status-dot"></span>A whole monitor in your menu bar.
+          </figcaption>
+        </figure>
+        <span class="sr-only" role="status" data-preview-status=""></span>
+      </section>
+      <section
+        class="site-shell platform-line"
+        aria-label="Platforms and project facts"
+      >
+        <span>Built for your desktop.</span
+        ><strong
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-laptop lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <path
+              d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+            >
+              <!---->
+            </path>
+            <!----><!---->
+            <path d="M20.054 15.987H3.946"><!----></path>
+            <!----><!--]--><!----></svg
+          ><!---->macOS</strong
+        ><strong
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-terminal lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <path d="M12 19h8"><!----></path>
+            <!----><!---->
+            <path d="m4 17 6-6-6-6"><!----></path>
+            <!----><!--]--><!----></svg
+          ><!---->Linux</strong
+        ><strong
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-app-window lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <rect x="2" y="4" width="20" height="16" rx="2"><!----></rect>
+            <!----><!---->
+            <path d="M10 4v4"><!----></path>
+            <!----><!---->
+            <path d="M2 8h20"><!----></path>
+            <!----><!---->
+            <path d="M6 4v4"><!----></path>
+            <!----><!--]--><!----></svg
+          ><!---->Windows</strong
+        ><span class="platform-divider"></span
+        ><span
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-palette lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <path
+              d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+            >
+              <!---->
+            </path>
+            <!----><!---->
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor">
+              <!---->
+            </circle>
+            <!----><!---->
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor">
+              <!---->
+            </circle>
+            <!----><!---->
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor">
+              <!---->
+            </circle>
+            <!----><!---->
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor">
+              <!---->
+            </circle>
+            <!----><!--]--><!----></svg
+          ><!---->24 themes</span
+        ><a href="https://github.com/Abdenasser/neohtop/blob/main/LICENSE"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-shield-check lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <path
+              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+            >
+              <!---->
+            </path>
+            <!----><!---->
+            <path d="m9 12 2 2 4-4"><!----></path>
+            <!----><!--]--><!----></svg
+          ><!---->Open source. Always yours.</a
+        >
+      </section>
+      <section
+        id="downloads-stats"
+        class="site-shell section-block stats-section"
+        aria-labelledby="stats-heading"
+      >
+        <div class="section-heading">
+          <p class="eyebrow">OUT IN THE WORLD</p>
+          <h2 id="stats-heading">
+            From this repo.<br /><span>To desktops everywhere.</span>
+          </h2>
+          <p>
+            Find NeoHtop on GitHub and in your package manager. Here’s what the
+            public counters report.
+          </p>
+        </div>
+        <div class="stats-grid">
+          <!--[-->
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col stat-card"
+            style="--stat-color: var(--site-blue)"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="stat-label">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-download lucide-icon size-4"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 15V3"><!----></path>
+                  <!----><!---->
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
+                    <!---->
+                  </path>
+                  <!----><!---->
+                  <path d="m7 10 5 5 5-5"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!---->
+                <h3>GitHub downloads</h3>
+              </div>
+              <p class="stat-value" data-community-stat="github">114,885</p>
+              <p class="stat-period">Desktop · all published releases</p>
+              <div class="stat-source">
+                <a
+                  href="https://github.com/Abdenasser/neohtop/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >GitHub Releases<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                ><time
+                  data-stat-updated="github"
+                  datetime="2026-10-30T15:25:50.700993Z"
+                  >Checked Oct 30, 2026</time
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col stat-card"
+            style="--stat-color: var(--site-green)"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="stat-label">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-package lucide-icon size-4"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path
+                    d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
+                  >
+                    <!---->
+                  </path>
+                  <!----><!---->
+                  <path d="M12 22V12"><!----></path>
+                  <!----><!---->
+                  <polyline points="3.29 7 12 12 20.71 7"><!----></polyline>
+                  <!----><!---->
+                  <path d="m7.5 4.27 9 5.15"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!---->
+                <h3>Homebrew installs</h3>
+              </div>
+              <p class="stat-value" data-community-stat="homebrew">3,051</p>
+              <p class="stat-period">Desktop cask · past 365 days</p>
+              <div class="stat-source">
+                <a
+                  href="https://formulae.brew.sh/cask/neohtop"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Homebrew analytics<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                ><time
+                  data-stat-updated="homebrew"
+                  datetime="2026-10-30T15:25:50.700993Z"
+                  >Checked Oct 30, 2026</time
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col stat-card"
+            style="--stat-color: var(--site-mauve)"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="stat-label">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-terminal lucide-icon size-4"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 19h8"><!----></path>
+                  <!----><!---->
+                  <path d="m4 17 6-6-6-6"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!---->
+                <h3>npm downloads</h3>
+              </div>
+              <p class="stat-value" data-community-stat="npm">2,536</p>
+              <p class="stat-period">Separate CLI · past year</p>
+              <div class="stat-source">
+                <a
+                  href="https://www.npmjs.com/package/neohtop-cli"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >neohtop-cli on npm<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                ><time
+                  data-stat-updated="npm"
+                  datetime="2026-10-30T15:25:50.700993Z"
+                  >Checked Oct 30, 2026</time
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <!--]-->
+        </div>
+        <p class="section-note">
+          Downloads and reported installs, not unique users. Sources cover
+          different periods and can overlap, so we keep them separate. Community
+          packages for Arch, Fedora, Scoop and Solus aren’t included in these
+          counts.
+        </p>
+      </section>
+      <section id="features" class="site-shell section-block">
+        <div class="section-heading">
+          <p class="eyebrow">01 / UNDER THE HOOD</p>
+          <h2>
+            Follow your curiosity.<br /><span>Find what’s going on.</span>
+          </h2>
+          <p>
+            From a busy core to the process behind it. One clear place to
+            explore your machine.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <!--[-->
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col feature-card"
+            style="--feature-color: var(--chart-1)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="feature-card-top">
+                <span
+                  class="feature-icon"
+                  style="--feature-color: var(--chart-1)"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-git-branch lucide-icon size-5"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M15 6a9 9 0 0 0-9 9V3"><!----></path>
+                    <!----><!---->
+                    <circle cx="18" cy="6" r="3"><!----></circle>
+                    <!----><!---->
+                    <circle cx="6" cy="18" r="3"><!----></circle>
+                    <!----><!--]--><!----></svg
+                  ><!----></span
+                ><span class="feature-order">01</span>
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Find the whole story.<!---->
+              </div>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <p>
+                Expand process families, follow their combined CPU and RAM, and
+                keep matching children in context as you search.
+              </p>
+              <span class="feature-detail"
+                >Process trees, search, filters &amp; pinning</span
+              ><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col feature-card"
+            style="--feature-color: var(--chart-2)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="feature-card-top">
+                <span
+                  class="feature-icon"
+                  style="--feature-color: var(--chart-2)"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-activity lucide-icon size-5"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path
+                      d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+                    >
+                      <!---->
+                    </path>
+                    <!----><!--]--><!----></svg
+                  ><!----></span
+                ><span class="feature-order">02</span>
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Get to know your GPU.<!---->
+              </div>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <p>
+                See utilization, memory and the diagnostics your graphics driver
+                exposes. Choose an adapter and go deeper.
+              </p>
+              <span class="feature-detail"
+                >Apple silicon, AMD &amp; NVIDIA · driver dependent</span
+              ><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col feature-card"
+            style="--feature-color: var(--chart-4)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="feature-card-top">
+                <span
+                  class="feature-icon"
+                  style="--feature-color: var(--chart-4)"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-monitor lucide-icon size-5"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <rect width="20" height="14" x="2" y="3" rx="2">
+                      <!---->
+                    </rect>
+                    <!----><!---->
+                    <line x1="8" x2="16" y1="21" y2="21"><!----></line>
+                    <!----><!---->
+                    <line x1="12" x2="12" y1="17" y2="21"><!----></line>
+                    <!----><!--]--><!----></svg
+                  ><!----></span
+                ><span class="feature-order">03</span>
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->A little window. A lot inside.<!---->
+              </div>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <p>
+                Your essential readings and busiest processes, a click away in
+                the menu bar. Jump straight from a process to its inspector.
+              </p>
+              <span class="feature-detail"
+                >One sample, pause state &amp; theme across windows</span
+              ><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col feature-card"
+            style="--feature-color: var(--chart-3)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="feature-card-top">
+                <span
+                  class="feature-icon"
+                  style="--feature-color: var(--chart-3)"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-search lucide-icon size-5"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="m21 21-4.34-4.34"><!----></path>
+                    <!----><!---->
+                    <circle cx="11" cy="11" r="8"><!----></circle>
+                    <!----><!--]--><!----></svg
+                  ><!----></span
+                ><span class="feature-order">04</span>
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Who’s holding that port?<!---->
+              </div>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <p>
+                Type :3000 or port:443 to find a local TCP listener or bound UDP
+                socket. Socket scans run only when you ask.
+              </p>
+              <span class="feature-detail"
+                >Keep bare numbers for process IDs</span
+              ><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col feature-card"
+            style="--feature-color: var(--chart-5)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="feature-card-top">
+                <span
+                  class="feature-icon"
+                  style="--feature-color: var(--chart-5)"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-layers lucide-layers-3 lucide-icon size-5"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path
+                      d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+                    >
+                      <!---->
+                    </path>
+                    <!----><!---->
+                    <path
+                      d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+                    >
+                      <!---->
+                    </path>
+                    <!----><!---->
+                    <path
+                      d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+                    >
+                      <!---->
+                    </path>
+                    <!----><!--]--><!----></svg
+                  ><!----></span
+                ><span class="feature-order">05</span>
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Every card opens a door.<!---->
+              </div>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <p>
+                CPU cores, memory breakdowns, graphics adapters, mounted volumes
+                and network interfaces. Inspect the reading behind the number.
+              </p>
+              <span class="feature-detail"
+                >Six resource views, with useful details</span
+              ><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col feature-card"
+            style="--feature-color: var(--chart-1)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="feature-card-top">
+                <span
+                  class="feature-icon"
+                  style="--feature-color: var(--chart-1)"
+                  ><svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-settings-2 lucide-icon size-5"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M14 17H5"><!----></path>
+                    <!----><!---->
+                    <path d="M19 7h-9"><!----></path>
+                    <!----><!---->
+                    <circle cx="17" cy="17" r="3"><!----></circle>
+                    <!----><!---->
+                    <circle cx="7" cy="7" r="3"><!----></circle>
+                    <!----><!--]--><!----></svg
+                  ><!----></span
+                ><span class="feature-order">06</span>
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Made for your desktop.<!---->
+              </div>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <p>
+                Native process icons, clear controls, saved preferences and a
+                refresh pace you choose. The ghost fills in when an icon is
+                unavailable.
+              </p>
+              <span class="feature-detail"
+                >Rust + Tauri + Svelte + shadcn-svelte</span
+              ><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <!--]-->
+        </div>
+      </section>
+      <section class="site-shell section-block resource-section">
+        <div class="section-heading">
+          <p class="eyebrow">02 / GO A LITTLE DEEPER</p>
+          <h2>Open a card.<br /><span>Get the useful details.</span></h2>
+          <p>
+            Explore individual cores, inspect a short history and follow the
+            readings that matter.
+          </p>
+        </div>
+        <figure class="detail-preview">
+          <img
+            src="screenshots/cpu-details.jpg"
+            width="1280"
+            height="900"
+            alt="CPU details with per-core activity and a utilization history"
+            loading="lazy"
+          />
+        </figure>
+        <div class="resource-labels">
+          <!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"
+            style="--resource-color: var(--site-blue)"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-cpu lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M12 20v2"><!----></path>
+              <!----><!---->
+              <path d="M12 2v2"><!----></path>
+              <!----><!---->
+              <path d="M17 20v2"><!----></path>
+              <!----><!---->
+              <path d="M17 2v2"><!----></path>
+              <!----><!---->
+              <path d="M2 12h2"><!----></path>
+              <!----><!---->
+              <path d="M2 17h2"><!----></path>
+              <!----><!---->
+              <path d="M2 7h2"><!----></path>
+              <!----><!---->
+              <path d="M20 12h2"><!----></path>
+              <!----><!---->
+              <path d="M20 17h2"><!----></path>
+              <!----><!---->
+              <path d="M20 7h2"><!----></path>
+              <!----><!---->
+              <path d="M7 20v2"><!----></path>
+              <!----><!---->
+              <path d="M7 2v2"><!----></path>
+              <!----><!---->
+              <rect x="4" y="4" width="16" height="16" rx="2"><!----></rect>
+              <!----><!---->
+              <rect x="8" y="8" width="8" height="8" rx="1"><!----></rect>
+              <!----><!--]--><!----></svg
+            ><!---->CPU<!----><!----></span
+          ><!----><!----><!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"
+            style="--resource-color: var(--site-peach)"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-memory-stick lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M12 12v-2"><!----></path>
+              <!----><!---->
+              <path d="M12 18v-2"><!----></path>
+              <!----><!---->
+              <path d="M16 12v-2"><!----></path>
+              <!----><!---->
+              <path d="M16 18v-2"><!----></path>
+              <!----><!---->
+              <path d="M2 11h1.5"><!----></path>
+              <!----><!---->
+              <path d="M20 18v-2"><!----></path>
+              <!----><!---->
+              <path d="M20.5 11H22"><!----></path>
+              <!----><!---->
+              <path d="M4 18v-2"><!----></path>
+              <!----><!---->
+              <path d="M8 12v-2"><!----></path>
+              <!----><!---->
+              <path d="M8 18v-2"><!----></path>
+              <!----><!---->
+              <rect x="2" y="6" width="20" height="10" rx="2"><!----></rect>
+              <!----><!--]--><!----></svg
+            ><!---->Memory<!----><!----></span
+          ><!----><!----><!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"
+            style="--resource-color: var(--site-green)"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-activity lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path
+                d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+              >
+                <!---->
+              </path>
+              <!----><!--]--><!----></svg
+            ><!---->Graphics<!----><!----></span
+          ><!----><!----><!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"
+            style="--resource-color: var(--site-lavender)"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-hard-drive lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M10 16h.01"><!----></path>
+              <!----><!---->
+              <path
+                d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+              >
+                <!---->
+              </path>
+              <!----><!---->
+              <path d="M21.946 12.013H2.054"><!----></path>
+              <!----><!---->
+              <path d="M6 16h.01"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!---->Storage<!----><!----></span
+          ><!----><!----><!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"
+            style="--resource-color: var(--site-mauve)"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-monitor lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <rect width="20" height="14" x="2" y="3" rx="2"><!----></rect>
+              <!----><!---->
+              <line x1="8" x2="16" y1="21" y2="21"><!----></line>
+              <!----><!---->
+              <line x1="12" x2="12" y1="17" y2="21"><!----></line>
+              <!----><!--]--><!----></svg
+            ><!---->System<!----><!----></span
+          ><!----><!----><!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"
+            style="--resource-color: var(--site-sky)"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-network lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <rect x="16" y="16" width="6" height="6" rx="1"><!----></rect>
+              <!----><!---->
+              <rect x="2" y="16" width="6" height="6" rx="1"><!----></rect>
+              <!----><!---->
+              <rect x="9" y="2" width="6" height="6" rx="1"><!----></rect>
+              <!----><!---->
+              <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"><!----></path>
+              <!----><!---->
+              <path d="M12 12V8"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!---->Network<!----><!----></span
+          ><!----><!---->
+        </div>
+        <p class="section-note">
+          Charts keep roughly two minutes in memory. Gaps show paused or missing
+          readings. GPU diagnostics depend on your driver.
+        </p>
+      </section>
+      <section id="themes" class="site-shell section-block">
+        <div
+          data-slot="card"
+          data-size="default"
+          class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col theme-card light-edge"
+          data-ambient="true"
+        >
+          <svg class="edge-light" aria-hidden="true" fill="none">
+            <rect class="edge-trail ambient-motion" pathLength="100"></rect>
+            <rect class="edge-comet ambient-motion" pathLength="100"></rect>
+          </svg>
+          <div
+            data-slot="card-content"
+            class="flex flex-col gap-3 px-(--card-spacing) theme-content"
+          >
+            <div class="theme-copy">
+              <p class="eyebrow">03 / MAKE IT YOURS</p>
+              <!----><span
+                data-slot="badge"
+                class="h-5 gap-1 rounded-4xl border px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground"
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-palette lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path
+                    d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
+                  >
+                    <!---->
+                  </path>
+                  <!----><!---->
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor">
+                    <!---->
+                  </circle>
+                  <!----><!---->
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor">
+                    <!---->
+                  </circle>
+                  <!----><!---->
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor">
+                    <!---->
+                  </circle>
+                  <!----><!---->
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor">
+                    <!---->
+                  </circle>
+                  <!----><!--]--><!----></svg
+                ><!---->24 original themes<!----><!----></span
+              ><!----><!---->
+              <h2>24 themes.<br /><span>Still yours.</span></h2>
+              <p>
+                Catppuccin, front and center. Light, dark, colorful and retro
+                when you want a change. The themes you love, with consistent
+                controls and a searchable gallery.
+              </p>
+              <div class="theme-chips">
+                <!--[--><!----><span
+                  data-slot="badge"
+                  class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 theme-chip"
+                  ><span class="swatch-group"
+                    ><!--[--><i style="background: #89b4fa"></i
+                    ><i style="background: #f38ba8"></i
+                    ><i style="background: #a6e3a1"></i
+                    ><!--]--></span
+                  >Catppuccin<!----><!----></span
+                ><!----><!----><span
+                  data-slot="badge"
+                  class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 theme-chip"
+                  ><span class="swatch-group"
+                    ><!--[--><i style="background: #bd93f9"></i
+                    ><i style="background: #ff79c6"></i
+                    ><i style="background: #50fa7b"></i
+                    ><!--]--></span
+                  >Dracula<!----><!----></span
+                ><!----><!----><span
+                  data-slot="badge"
+                  class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 theme-chip"
+                  ><span class="swatch-group"
+                    ><!--[--><i style="background: #7aa2f7"></i
+                    ><i style="background: #bb9af7"></i
+                    ><i style="background: #9ece6a"></i
+                    ><!--]--></span
+                  >Tokyo Night<!----><!----></span
+                ><!----><!----><span
+                  data-slot="badge"
+                  class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 theme-chip"
+                  ><span class="swatch-group"
+                    ><!--[--><i style="background: #81a1c1"></i
+                    ><i style="background: #bf616a"></i
+                    ><i style="background: #a3be8c"></i
+                    ><!--]--></span
+                  >Nord<!----><!----></span
+                ><!----><!----><span
+                  data-slot="badge"
+                  class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 theme-chip"
+                  ><span class="swatch-group"
+                    ><!--[--><i style="background: #0969da"></i
+                    ><i style="background: #cf222e"></i
+                    ><i style="background: #1a7f37"></i
+                    ><!--]--></span
+                  >GitHub Light<!----><!----></span
+                ><!----><!----><span
+                  data-slot="badge"
+                  class="h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80 theme-chip"
+                  ><span class="swatch-group"
+                    ><!--[--><i style="background: #83a598"></i
+                    ><i style="background: #fb4934"></i
+                    ><i style="background: #b8bb26"></i
+                    ><!--]--></span
+                  >Gruvbox<!----><!----></span
+                ><!----><!--]-->
+              </div>
+            </div>
+            <figure>
+              <img
+                src="screenshots/themes.jpg"
+                width="640"
+                height="640"
+                alt="The searchable NeoHtop theme gallery, with GitHub Light selected"
+                loading="lazy"
+              />
+            </figure>
+            <!---->
+          </div>
+          <!----><!---->
+        </div>
+        <!---->
+      </section>
+      <section
+        id="testimonials"
+        class="site-shell section-block testimonials-section"
+        aria-labelledby="testimonials-heading"
+      >
+        <div class="section-heading">
+          <p class="eyebrow">04 / GOOD COMPANY</p>
+          <h2 id="testimonials-heading">
+            The ghost gets around.<br /><span>Thanks to you.</span>
+          </h2>
+          <p>
+            Real posts from people who found NeoHtop, tried it and passed it on.
+            In their own words, with a link to every original.
+          </p>
+        </div>
+        <div class="testimonial-grid">
+          <!--[-->
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="post-author">
+                <a
+                  class="author-avatar"
+                  href="https://x.com/UncleSniggy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View @UncleSniggy on X"
+                  ><span aria-hidden="true">J</span>
+                  <!--[0--><img
+                    src="assets/avatars/UncleSniggy.png"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    data-profile-avatar=""
+                  /><!--]--></a
+                >
+                <div>
+                  <h3>JoeyBaggaDonuts</h3>
+                  <a
+                    href="https://x.com/UncleSniggy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >@UncleSniggy</a
+                  >
+                </div>
+                <span class="post-platform" aria-label="Posted on X">𝕏</span>
+              </div>
+              <!--[0-->
+              <blockquote lang="en" dir="auto">
+                Neohtop is absolutely beautiful to look at. It's a modern system
+                monitor inspired by htop, providing real-time insights into CPU,
+                memory, disk, and network usage. A work of art!
+              </blockquote>
+              <!--]-->
+              <div class="post-footer">
+                <time datetime="2024-11-07">Nov 7, 2024</time
+                ><a
+                  href="https://x.com/UncleSniggy/status/1854590782684250487"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read the original post by @UncleSniggy"
+                  >Read on X<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="post-author">
+                <a
+                  class="author-avatar"
+                  href="https://x.com/geekbb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View @geekbb on X"
+                  ><span aria-hidden="true">G</span>
+                  <!--[0--><img
+                    src="assets/avatars/geekbb.png"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    data-profile-avatar=""
+                  /><!--]--></a
+                >
+                <div>
+                  <h3>Geek</h3>
+                  <a
+                    href="https://x.com/geekbb"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >@geekbb</a
+                  >
+                </div>
+                <span class="post-platform" aria-label="Posted on X">𝕏</span>
+              </div>
+              <!--[0-->
+              <blockquote lang="zh" dir="auto">
+                Htop 加强版： NeoHtop 基于 Svelte、Rust 和 Tauri
+                构建的现代化、跨平台的系统监控工具
+              </blockquote>
+              <!--]-->
+              <div class="post-footer">
+                <time datetime="2024-11-06">Nov 6, 2024</time
+                ><a
+                  href="https://x.com/geekbb/status/1854081285846888881"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read the original post by @geekbb"
+                  >Read on X<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="post-author">
+                <a
+                  class="author-avatar"
+                  href="https://x.com/isaoshimizu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View @isaoshimizu on X"
+                  ><span aria-hidden="true">I</span>
+                  <!--[0--><img
+                    src="assets/avatars/isaoshimizu.png"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    data-profile-avatar=""
+                  /><!--]--></a
+                >
+                <div>
+                  <h3>Isao Shimizu</h3>
+                  <a
+                    href="https://x.com/isaoshimizu"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >@isaoshimizu</a
+                  >
+                </div>
+                <span class="post-platform" aria-label="Posted on X">𝕏</span>
+              </div>
+              <!--[0-->
+              <blockquote lang="ja" dir="auto">
+                NeoHtopめちゃかっこいい。macOSでも動く。Apple
+                Silicon版もちゃんとある。手元で動かしてみたけどアクティビティモニタより好きかも。
+                Abdenasser/neohtop: 💪🏻 htop on steroids
+              </blockquote>
+              <!--]-->
+              <div class="post-footer">
+                <time datetime="2024-11-06">Nov 6, 2024</time
+                ><a
+                  href="https://x.com/isaoshimizu/status/1854097990698586584"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read the original post by @isaoshimizu"
+                  >Read on X<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="post-author">
+                <a
+                  class="author-avatar"
+                  href="https://x.com/alfarhan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View @alfarhan on X"
+                  ><span aria-hidden="true">ف</span>
+                  <!--[0--><img
+                    src="assets/avatars/alfarhan.png"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    data-profile-avatar=""
+                  /><!--]--></a
+                >
+                <div>
+                  <h3>فؤاد الفرحان</h3>
+                  <a
+                    href="https://x.com/alfarhan"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >@alfarhan</a
+                  >
+                </div>
+                <span class="post-platform" aria-label="Posted on X">𝕏</span>
+              </div>
+              <!--[0-->
+              <blockquote lang="ar" dir="rtl">
+                أجمل برنامج في الوجود لمتابعة أداء الجهاز والتطبيقات التي تستهلك
+                الموارد والتحكم فيها، يأتي ومعه ثيمز كثيرة تفتح النفس..
+              </blockquote>
+              <!--]-->
+              <div class="post-footer">
+                <time datetime="2025-07-20">Jul 20, 2025</time
+                ><a
+                  href="https://x.com/alfarhan/status/1946875726050762870"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read the original post by @alfarhan"
+                  >Read on X<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="post-author">
+                <a
+                  class="author-avatar"
+                  href="https://x.com/HiTw93"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View @HiTw93 on X"
+                  ><span aria-hidden="true">T</span>
+                  <!--[0--><img
+                    src="assets/avatars/HiTw93.png"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    data-profile-avatar=""
+                  /><!--]--></a
+                >
+                <div>
+                  <h3>Tw93</h3>
+                  <a
+                    href="https://x.com/HiTw93"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >@HiTw93</a
+                  >
+                </div>
+                <span class="post-platform" aria-label="Posted on X">𝕏</span>
+              </div>
+              <!--[0-->
+              <blockquote lang="en" dir="auto">
+                This system monitoring tool NeoHtop looks pretty sleek, built on
+                Tauri for cross-platform support
+              </blockquote>
+              <!--]-->
+              <div class="post-footer">
+                <time datetime="2024-11-27">Nov 27, 2024</time
+                ><a
+                  href="https://x.com/HiTw93/status/1861556290474156136"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read the original post by @HiTw93"
+                  >Read on X<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <div class="post-author">
+                <a
+                  class="author-avatar"
+                  href="https://x.com/LinuxHandbook"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View @LinuxHandbook on X"
+                  ><span aria-hidden="true">L</span>
+                  <!--[0--><img
+                    src="assets/avatars/LinuxHandbook.png"
+                    width="44"
+                    height="44"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    data-profile-avatar=""
+                  /><!--]--></a
+                >
+                <div>
+                  <h3>Linux Handbook</h3>
+                  <a
+                    href="https://x.com/LinuxHandbook"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >@LinuxHandbook</a
+                  >
+                </div>
+                <span class="post-platform" aria-label="Posted on X">𝕏</span>
+              </div>
+              <!--[0-->
+              <blockquote lang="en" dir="auto">
+                NeoHtop: A beautiful GUI system monitor
+              </blockquote>
+              <!--]-->
+              <div class="post-footer">
+                <time datetime="2024-12-27">Dec 27, 2024</time
+                ><a
+                  href="https://x.com/LinuxHandbook/status/1872534718899421215"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read the original post by @LinuxHandbook"
+                  >Read on X<svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-arrow-up-right lucide-icon size-3"
+                    aria-hidden="true"
+                  >
+                    <!--[--><!---->
+                    <path d="M7 7h10v10"><!----></path>
+                    <!----><!---->
+                    <path d="M7 17 17 7"><!----></path>
+                    <!----><!--]--><!----></svg
+                  ><!----></a
+                >
+              </div>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <!--]-->
+        </div>
+        <details class="more-community-posts">
+          <summary>
+            More from the community<span class="community-count">11 posts</span
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-chevron-down lucide-icon size-4"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="m6 9 6 6 6-6"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!---->
+          </summary>
+          <div class="testimonial-grid">
+            <!--[-->
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/jaywcjlove"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @jaywcjlove on X"
+                    ><span aria-hidden="true">小</span>
+                    <!--[0--><img
+                      src="assets/avatars/jaywcjlove.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>小弟调调</h3>
+                    <a
+                      href="https://x.com/jaywcjlove"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@jaywcjlove</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="zh" dir="auto">
+                  💻 NeoHtop：现代跨平台系统监视器！实时追踪 CPU
+                  和内存使用，支持进程管理。 基于 Svelte、Rust 和 Tauri
+                  构建，轻量高效，非常适合日常系统监控！ 👉
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-06">Nov 6, 2024</time
+                  ><a
+                    href="https://x.com/jaywcjlove/status/1854089502853357880"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @jaywcjlove"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/gniting"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @gniting on X"
+                    ><span aria-hidden="true">N</span>
+                    <!--[0--><img
+                      src="assets/avatars/gniting.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>Nitin</h3>
+                    <a
+                      href="https://x.com/gniting"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@gniting</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="en" dir="auto">
+                  neoHTOP: A modern, cross-platform system monitor built on top
+                  of Svelte, Rust and Tauri
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-05">Nov 5, 2024</time
+                  ><a
+                    href="https://x.com/gniting/status/1853920938976223463"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @gniting"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/ilearnbydoing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @ilearnbydoing on X"
+                    ><span aria-hidden="true">D</span>
+                    <!--[0--><img
+                      src="assets/avatars/ilearnbydoing.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>Durgesh Gupta</h3>
+                    <a
+                      href="https://x.com/ilearnbydoing"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@ilearnbydoing</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="en" dir="auto">
+                  🚀 Introducing NeoHtop, the ultimate process monitoring tool
+                  for all your system needs! 🖥️ Say goodbye to clunky, outdated
+                  monitors and hello to a modern, native solution with a clean
+                  and user-friendly interface. 🤩 With NeoHtop, you can easily
+                  keep track of your system's…
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-06">Nov 6, 2024</time
+                  ><a
+                    href="https://x.com/ilearnbydoing/status/1854037593987428754"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @ilearnbydoing"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/tom_doerr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @tom_doerr on X"
+                    ><span aria-hidden="true">T</span>
+                    <!--[0--><img
+                      src="assets/avatars/tom_doerr.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>Tom Dörr</h3>
+                    <a
+                      href="https://x.com/tom_doerr"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@tom_doerr</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[-1-->
+                <p class="shared-post">Shared NeoHtop with their community.</p>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-05">Nov 5, 2024</time
+                  ><a
+                    href="https://x.com/tom_doerr/status/1853861836736881133"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @tom_doerr"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/itfornote"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @itfornote on X"
+                    ><span aria-hidden="true">I</span>
+                    <!--[-1--><!--]--></a
+                  >
+                  <div>
+                    <h3>ITforNote</h3>
+                    <a
+                      href="https://x.com/itfornote"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@itfornote</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="ru" dir="auto">
+                  NeoHtop – мощный и стильный менеджер процессов
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-11">Nov 11, 2024</time
+                  ><a
+                    href="https://x.com/itfornote/status/1855943550036299934"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @itfornote"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/CodeNewbies"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @CodeNewbies on X"
+                    ><span aria-hidden="true">C</span>
+                    <!--[0--><img
+                      src="assets/avatars/CodeNewbies.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>CodeNewbie</h3>
+                    <a
+                      href="https://x.com/CodeNewbies"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@CodeNewbies</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="en" dir="auto">
+                  Discover NeoHtop, a modern task manager for macOS combining
+                  terminal power with a user-friendly interface, built with
+                  Rust, Tauri &amp; Svelte. { author: @__abdenasser }
+                  #CodeNewbie
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-08">Nov 8, 2024</time
+                  ><a
+                    href="https://x.com/CodeNewbies/status/1854886849677824003"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @CodeNewbies"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/websenat"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @websenat on X"
+                    ><span aria-hidden="true">R</span>
+                    <!--[0--><img
+                      src="assets/avatars/websenat.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>Ramón Goeden 🤨</h3>
+                    <a
+                      href="https://x.com/websenat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@websenat</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="de" dir="auto">
+                  NeoHtop: Ein Systemmonitor für macOS
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-06">Nov 6, 2024</time
+                  ><a
+                    href="https://x.com/websenat/status/1854134191480262993"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @websenat"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/CaschysBlog"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @CaschysBlog on X"
+                    ><span aria-hidden="true">C</span>
+                    <!--[0--><img
+                      src="assets/avatars/CaschysBlog.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>CaschysBlog</h3>
+                    <a
+                      href="https://x.com/CaschysBlog"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@CaschysBlog</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="de" dir="auto">
+                  NeoHtop: Ein Systemmonitor für macOS
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-06">Nov 6, 2024</time
+                  ><a
+                    href="https://x.com/CaschysBlog/status/1854110661502017689"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @CaschysBlog"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/HustleHackerAI"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @HustleHackerAI on X"
+                    ><span aria-hidden="true">H</span>
+                    <!--[0--><img
+                      src="assets/avatars/HustleHackerAI.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>Hustle Hacker</h3>
+                    <a
+                      href="https://x.com/HustleHackerAI"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@HustleHackerAI</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="en" dir="auto">
+                  NeoHtop offers a modern interface with additional features
+                  like process pinning, smart search, and themes while
+                  maintaining high performance through its Rust backend. It's
+                  designed to be more user-friendly and efficient than
+                  traditional system monitors.
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-07">Nov 7, 2024</time
+                  ><a
+                    href="https://x.com/HustleHackerAI/status/1854352028304040139"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @HustleHackerAI"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/umeruma"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @umeruma on X"
+                    ><span aria-hidden="true">U</span>
+                    <!--[0--><img
+                      src="assets/avatars/umeruma.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>UMERUMA</h3>
+                    <a
+                      href="https://x.com/umeruma"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@umeruma</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="ja" dir="auto">
+                  見た目好みで使ってみてるシステムモニター、
+                  トグルボタンのアクティブ状態をアイコンを45度傾けるという方法で示してて、特殊すぎて２度見した
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-09">Nov 9, 2024</time
+                  ><a
+                    href="https://x.com/umeruma/status/1855209294888902865"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @umeruma"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <div
+              data-slot="card"
+              data-size="sm"
+              class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col testimonial-card"
+            >
+              <div
+                data-slot="card-content"
+                class="flex flex-col gap-3 px-(--card-spacing)"
+              >
+                <div class="post-author">
+                  <a
+                    class="author-avatar"
+                    href="https://x.com/michabbb"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View @michabbb on X"
+                    ><span aria-hidden="true">M</span>
+                    <!--[0--><img
+                      src="assets/avatars/michabbb.png"
+                      width="44"
+                      height="44"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      data-profile-avatar=""
+                    /><!--]--></a
+                  >
+                  <div>
+                    <h3>Micha(el) Bladowski 🇩🇪 🇺🇦</h3>
+                    <a
+                      href="https://x.com/michabbb"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >@michabbb</a
+                    >
+                  </div>
+                  <span class="post-platform" aria-label="Posted on X">𝕏</span>
+                </div>
+                <!--[0-->
+                <blockquote lang="en" dir="auto">
+                  🖥️ #NeoHtop: Cross-platform system monitor combining #Svelte,
+                  #Rust, and #Tauri for a modern monitoring experience
+                  #opensource #devops 🚀 Key features: Real-time process
+                  monitoring CPU &amp; memory usage tracking Process search
+                  &amp; filtering Dark/light theme support 💻 Tech stack:…
+                </blockquote>
+                <!--]-->
+                <div class="post-footer">
+                  <time datetime="2024-11-06">Nov 6, 2024</time
+                  ><a
+                    href="https://x.com/michabbb/status/1853971838768173409"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Read the original post by @michabbb"
+                    >Read on X<svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="lucide lucide-arrow-up-right lucide-icon size-3"
+                      aria-hidden="true"
+                    >
+                      <!--[--><!---->
+                      <path d="M7 7h10v10"><!----></path>
+                      <!----><!---->
+                      <path d="M7 17 17 7"><!----></path>
+                      <!----><!--]--><!----></svg
+                    ><!----></a
+                  >
+                </div>
+                <!---->
+              </div>
+              <!---->
+            </div>
+            <!--]-->
+          </div>
+        </details>
+        <p class="community-credits">
+          Profile photos via
+          <a
+            href="https://unavatar.io"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Unavatar</a
+          >. Posts link to their original authors on X.
+        </p>
+      </section>
+      <section id="download" class="site-shell section-block download-section">
+        <div class="section-heading">
+          <p class="eyebrow">05 / YOUR NEXT DOWNLOAD</p>
+          <h2>Meet your next<br /><span>favorite desktop utility.</span></h2>
+          <p>
+            Free, local and open source. Choose your system and get a clearer
+            view.
+          </p>
+          <!----><span
+            data-slot="badge"
+            class="h-5 gap-1 rounded-4xl border px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&amp;>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;>svg]:pointer-events-none border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground"
+            id="current-version"
+            ><!---->v1.3.0 · current release<!----><!----></span
+          ><!----><!---->
+        </div>
+        <div class="download-grid">
+          <!--[-->
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col download-card"
+            style="--platform-color: var(--site-blue)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="platform-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-laptop lucide-icon size-5"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path
+                    d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+                  >
+                    <!---->
+                  </path>
+                  <!----><!---->
+                  <path d="M20.054 15.987H3.946"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!---->
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->macOS<!---->
+              </div>
+              <!---->
+              <p
+                data-slot="card-description"
+                class="text-muted-foreground text-sm"
+              >
+                <!---->Apple Silicon &amp; Intel<!---->
+              </p>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <!--[--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/silicon-NeoHtop_1.3.0_aarch64.dmg"
+                data-type="macos-silicon"
+                data-format="DMG"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >Apple Silicon<span class="secondary"
+                    >DMG · v1.3.0</span
+                  ></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/intel-NeoHtop_1.3.0_x64.dmg"
+                data-type="macos-intel"
+                data-format="DMG"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >Intel<span class="secondary">DMG · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--]--><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col download-card"
+            style="--platform-color: var(--site-lavender)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="platform-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-app-window lucide-icon size-5"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <rect x="2" y="4" width="20" height="16" rx="2"><!----></rect>
+                  <!----><!---->
+                  <path d="M10 4v4"><!----></path>
+                  <!----><!---->
+                  <path d="M2 8h20"><!----></path>
+                  <!----><!---->
+                  <path d="M6 4v4"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!---->
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Windows<!---->
+              </div>
+              <!---->
+              <p
+                data-slot="card-description"
+                class="text-muted-foreground text-sm"
+              >
+                <!---->64-bit installer<!---->
+              </p>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <!--[--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_x64-setup.exe"
+                data-type="windows"
+                data-format="Installer"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >Windows x64<span class="secondary"
+                    >Installer · v1.3.0</span
+                  ></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--]--><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col download-card"
+            style="--platform-color: var(--site-green)"
+          >
+            <div
+              data-slot="card-header"
+              class="gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing) group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]"
+            >
+              <div class="platform-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-terminal lucide-icon size-5"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 19h8"><!----></path>
+                  <!----><!---->
+                  <path d="m4 17 6-6-6-6"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!---->
+              </div>
+              <div
+                data-slot="card-title"
+                class="cn-font-heading text-base leading-normal font-medium group-data-[size=sm]/card:text-sm"
+              >
+                <!---->Linux<!---->
+              </div>
+              <!---->
+              <p
+                data-slot="card-description"
+                class="text-muted-foreground text-sm"
+              >
+                <!---->x86_64 &amp; ARM64<!---->
+              </p>
+              <!----><!---->
+            </div>
+            <!---->
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <!--[--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_x86_64.deb"
+                data-type="linux-deb-x64"
+                data-format=".deb"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >x86_64<span class="secondary">.deb · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_x86_64.rpm"
+                data-type="linux-rpm-x64"
+                data-format=".rpm"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >x86_64<span class="secondary">.rpm · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_x86_64.AppImage"
+                data-type="linux-appimage-x64"
+                data-format="AppImage"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >x86_64<span class="secondary">AppImage · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_aarch64.deb"
+                data-type="linux-deb-arm64"
+                data-format=".deb"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >ARM64<span class="secondary">.deb · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_aarch64.rpm"
+                data-type="linux-rpm-arm64"
+                data-format=".rpm"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >ARM64<span class="secondary">.rpm · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--[0--><a
+                data-slot="button"
+                class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 download-button"
+                href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/NeoHtop_1.3.0_aarch64.AppImage"
+                data-type="linux-appimage-arm64"
+                data-format="AppImage"
+                data-version="v1.3.0"
+                ><span class="download-label"
+                  >ARM64<span class="secondary">AppImage · v1.3.0</span></span
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-arrow-down lucide-icon"
+                  aria-hidden="true"
+                >
+                  <!--[--><!---->
+                  <path d="M12 5v14"><!----></path>
+                  <!----><!---->
+                  <path d="m19 12-7 7-7-7"><!----></path>
+                  <!----><!--]--><!----></svg
+                ><!----><!----></a
+              ><!--]--><!--]--><!---->
+            </div>
+            <!----><!---->
+          </div>
+          <!--]-->
+        </div>
+        <p id="release-status" role="status" class="section-note">
+          Official v1.3.0 installers. Choose your operating system and
+          architecture.
+        </p>
+        <div class="download-help">
+          <!--[0--><a
+            data-slot="button"
+            class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"
+            href="install.html"
+            ><!---->Installation &amp; troubleshooting<svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-arrow-up-right lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M7 7h10v10"><!----></path>
+              <!----><!---->
+              <path d="M7 17 17 7"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!----><!----></a
+          ><!--]--><!----><!--[0--><a
+            data-slot="button"
+            class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"
+            href="https://github.com/Abdenasser/neohtop/releases/download/v1.3.0/SHA256SUMS"
+            data-release-checksums="true"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-shield-check lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path
+                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              >
+                <!---->
+              </path>
+              <!----><!---->
+              <path d="m9 12 2 2 4-4"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!---->Verify checksums<!----></a
+          ><!--]--><!----><!--[0--><a
+            data-slot="button"
+            class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"
+            href="https://github.com/Abdenasser/neohtop/releases/tag/v1.3.0"
+            data-release-notes="true"
+            ><!---->Release notes<svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-arrow-up-right lucide-icon"
+              aria-hidden="true"
+            >
+              <!--[--><!---->
+              <path d="M7 7h10v10"><!----></path>
+              <!----><!---->
+              <path d="M7 17 17 7"><!----></path>
+              <!----><!--]--><!----></svg
+            ><!----><!----></a
+          ><!--]--><!---->
+        </div>
+        <div
+          data-slot="card"
+          data-size="sm"
+          class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col brew-card"
+        >
+          <div
+            data-slot="card-content"
+            class="flex flex-col gap-3 px-(--card-spacing)"
+          >
+            <div>
+              <strong>Prefer Homebrew?</strong>
+              <p>
+                Community-maintained and may lag behind. Use the installers
+                above for the current official release.
+              </p>
+            </div>
+            <code id="brew-command">brew install --cask neohtop</code
+            ><!--[-1--><button
+              data-slot="button"
+              class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+              type="button"
+              data-copy="brew-command"
+            >
+              <!---->Copy<!----></button
+            ><!--]--><!----><!---->
+          </div>
+          <!---->
+        </div>
+        <!----><span id="copy-status" class="sr-only" role="status"></span>
+      </section>
+      <section id="faq" class="site-shell section-block faq-section">
+        <div class="section-heading">
+          <p class="eyebrow">GOOD TO KNOW</p>
+          <h2>A few useful answers.</h2>
+        </div>
+        <div class="faq-list">
+          <!--[-->
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  Does NeoHtop send analytics?<span aria-hidden="true">+</span>
+                </summary>
+                <p>
+                  Official v1.3.0 builds send a basic app-open count and version
+                  without a persistent identifier. Optional feature usage is off
+                  by default in Settings → Privacy. Process and system readings
+                  stay local. See the Privacy link for details; website
+                  analytics is separate.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  Is NeoHtop free? Do I need an account?<span aria-hidden="true"
+                    >+</span
+                  >
+                </summary>
+                <p>
+                  NeoHtop is free, MIT-licensed and open source. Local desktop
+                  monitoring requires no account or cloud subscription. Pro is
+                  postponed and is not available to buy or install.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  Will it read my graphics card?<span aria-hidden="true"
+                    >+</span
+                  >
+                </summary>
+                <p>
+                  GPU support depends on your operating system and driver.
+                  NeoHtop reads macOS IORegistry, AMD sysfs and NVIDIA NVML,
+                  with DXGI/DRM inventory for other adapters. Missing counters
+                  stay unavailable. Per-process GPU engine accounting is limited
+                  to supported Linux DRM drivers.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  Are all 24 themes still here?<span aria-hidden="true">+</span>
+                </summary>
+                <p>
+                  Yes. The original themes remain, including Catppuccin,
+                  Dracula, Nord, Tokyo Night, light palettes, retro choices and
+                  High Contrast. Glassy needs supported native effects on macOS
+                  or Windows.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  What does the menu-bar companion do?<span aria-hidden="true"
+                    >+</span
+                  >
+                </summary>
+                <p>
+                  It shows CPU, RAM, GPU, network, free storage and the five
+                  busiest processes. It shares samples, pause and themes with
+                  the main window, and stops polling while hidden. Tray behavior
+                  varies by Linux desktop.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  Does this include process trees and local-port search?<span
+                    aria-hidden="true"
+                    >+</span
+                  >
+                </summary>
+                <p>
+                  Version 1.3.0 includes expandable families with combined
+                  CPU/RAM and explicit :3000 or port:443 searches. Family RAM
+                  may double-count shared pages, and socket visibility depends
+                  on OS permissions. Older releases can differ.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <div
+            data-slot="card"
+            data-size="sm"
+            class="ring-border bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col"
+          >
+            <div
+              data-slot="card-content"
+              class="flex flex-col gap-3 px-(--card-spacing)"
+            >
+              <details>
+                <summary>
+                  How is it different from NeoHtop CLI?<span aria-hidden="true"
+                    >+</span
+                  >
+                </summary>
+                <p>
+                  Desktop is the Rust/Tauri/Svelte graphical app. NeoHtop CLI is
+                  a separate Go/Charm terminal application. Both are local,
+                  open-source monitors with independent feature sets and
+                  releases.
+                </p>
+              </details>
+              <!---->
+            </div>
+            <!---->
+          </div>
+          <!--]-->
+        </div>
+      </section>
+      <section id="pro" class="site-shell project-note">
+        <div>
+          <img src="assets/neohtop-icon.png" width="40" height="40" alt="" />
+          <div>
+            <h2>Open source at the core.</h2>
+            <p>
+              NeoHtop Pro is postponed. This release is the free local desktop
+              app.
+            </p>
+          </div>
+        </div>
+        <!--[0--><a
+          data-slot="button"
+          class="focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&amp;_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"
+          href="https://github.com/sponsors/Abdenasser"
+          ><!---->Support development<svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-arrow-up-right lucide-icon"
+            aria-hidden="true"
+          >
+            <!--[--><!---->
+            <path d="M7 7h10v10"><!----></path>
+            <!----><!---->
+            <path d="M7 17 17 7"><!----></path>
+            <!----><!--]--><!----></svg
+          ><!----><!----></a
+        ><!--]--><!---->
+      </section>
+      <!--]-->
+    </main>
+    <footer class="site-footer">
+      <div class="site-shell">
+        <div class="footer-top">
+          <a class="brand" href="./"
+            ><img
+              src="assets/neohtop-icon.png"
+              width="24"
+              height="24"
+              alt=""
+            />NeoHtop</a
+          >
+          <p>Your system. In plain sight.</p>
+          <nav aria-label="Footer">
+            <a href="https://github.com/Abdenasser/neohtop">GitHub</a
+            ><a href="privacy.html">Privacy</a
+            ><a href="desktop-vs-cli.html">Desktop vs CLI</a
+            ><a href="https://www.buymeacoffee.com/abdenasser"
+              >Buy me a coffee<svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-up-right lucide-icon"
+                aria-hidden="true"
+              >
+                <!--[--><!---->
+                <path d="M7 7h10v10"><!----></path>
+                <!----><!---->
+                <path d="M7 17 17 7"><!----></path>
+                <!----><!--]--><!----></svg
+              ><!----></a
+            >
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>Made by Abdenasser. Free under the MIT license.</span>
+          <div>
+            <a href="index.md">Read as Markdown</a
+            ><a href="llms.txt">llms.txt</a><a href="sitemap.xml">Sitemap</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <!--]-->
+    <script type="module" src="assets/site-runtime-C4GK1_Gh.js"></script>
+  </body>
+</html>
