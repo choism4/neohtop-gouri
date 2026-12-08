@@ -486,6 +486,17 @@ func TestComputeOverviewOriginPlacement(t *testing.T) {
 	}
 }
 
+func TestCompanionKeepRunningRequiresTray(t *testing.T) {
+	dir := t.TempDir()
+	backend := NewBackend(nil, dir)
+	if err := backend.companion.Configure(true, true); err != nil {
+		t.Fatalf("Configure: %v", err)
+	}
+	if backend.companion.KeepRunning() {
+		t.Fatalf("expected KeepRunning() == false when no native tray icon exists")
+	}
+}
+
 func TestKillProcessRealChild(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("sleep helper skipped on Windows")

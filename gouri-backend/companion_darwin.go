@@ -194,7 +194,7 @@ func (c *CompanionManager) handleTrayRightClickOnMain() bool {
 func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) error {
 	if c.app == nil {
 		c.mu.Lock()
-		c.keepRunning = enabled && keepRunning
+		c.keepRunning = false
 		c.mu.Unlock()
 		return nil
 	}
@@ -279,7 +279,7 @@ func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) err
 				}
 				c.tray.trayEnabled = false
 			}
-			c.keepRunning = enabled && keepRunning
+			c.keepRunning = enabled && keepRunning && c.tray.statusItem != 0
 		})
 	})
 	return nil

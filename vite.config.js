@@ -9,6 +9,7 @@ const host = process.env.TAURI_DEV_HOST;
 const useGouri = process.env.GOURI === "1" || process.env.GOURI === "true";
 const tauriCompatRoot = path.resolve(__dirname, ".gouri/tauri-compat");
 
+/** @type {Record<string, string>} */
 const gouriAliases = useGouri
   ? {
       "@tauri-apps/api/core": path.join(tauriCompatRoot, "core.js"),

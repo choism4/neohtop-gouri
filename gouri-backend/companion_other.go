@@ -4,9 +4,10 @@ package main
 
 type companionTrayState struct{}
 
-func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) error {
+func (c *CompanionManager) configurePlatform(_ bool, _ bool) error {
+	// Only opt in to hiding the main window when a native tray icon exists to reopen it.
 	c.mu.Lock()
-	c.keepRunning = enabled && keepRunning
+	c.keepRunning = false
 	c.mu.Unlock()
 	return nil
 }
