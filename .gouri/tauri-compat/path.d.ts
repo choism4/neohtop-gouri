@@ -12,6 +12,7 @@ export function appLocalDataDir(): Promise<string>;
 export function desktopDir(): Promise<string>;
 export function documentDir(): Promise<string>;
 export function downloadDir(): Promise<string>;
+export function runtimeDir(): Promise<string>;
 
 export function join(...paths: string[]): Promise<string>;
 export function dirname(path: string): Promise<string>;

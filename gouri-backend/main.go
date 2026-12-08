@@ -1,5 +1,3 @@
-//go:build darwin
-
 package main
 
 import (
@@ -12,9 +10,10 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"net/url"
 	"os"
 	"path/filepath"
-	"runtime"
+	goruntime "runtime"
 	"strings"
 	"time"
 
@@ -22,7 +21,7 @@ import (
 	"github.com/choism4/gouri/pkg/ipc"
 	"github.com/choism4/gouri/pkg/plugin"
 	"github.com/choism4/gouri/pkg/protocol"
-	"github.com/choism4/gouri/pkg/runtime/darwin"
+	"github.com/choism4/gouri/pkg/runtime"
 )
 
 //go:embed gouri.conf.json
@@ -41,7 +40,7 @@ type Backend struct {
 	telemetry   *TelemetryService
 	companion   *CompanionManager
 	desktop     *DesktopController
-	app         *darwin.App
+	app         core.App
 	emitGlobal  func(event string, payload any)
 	quitHandler func()
 }
@@ -57,7 +56,7 @@ func resolveConfigDir(identifier string) string {
 	return filepath.Join(base, identifier)
 }
 
-func NewBackend(app *darwin.App, configDir string) *Backend {
+func NewBackend(app core.App, configDir string) *Backend {
 	sysMon := NewSystemMonitor()
 	procMon := NewProcessMonitor()
 	gpuMon := NewGPUMonitor()
@@ -187,18 +186,22 @@ func (b *Backend) RegisterAllCommands(r *ipc.Router) {
 		if len(args.Requests) > maxIconBatch {
 			return nil, errors.New("Too many icon requests")
 		}
-		replies := make([]IconReply, 0, len(args.Requests))
-		for _, req := range args.Requests {
-			exePath := b.procMon.ProcessExePath(req.PID, req.StartTime)
+		exePaths := make([]string, len(args.Requests))
+		for i, req := range args.Requests {
+			exePaths[i] = b.procMon.ProcessExePath(req.PID, req.StartTime)
+		}
+		resolved := b.icons.ResolveBatch(exePaths)
+		replies := make([]IconReply, len(args.Requests))
+		for i, req := range args.Requests {
 			var icon *string
-			if exePath != "" {
-				icon = b.icons.Resolve(exePath)
+			if exePaths[i] != "" {
+				icon = resolved[exePaths[i]]
 			}
-			replies = append(replies, IconReply{
+			replies[i] = IconReply{
 				PID:       req.PID,
 				StartTime: req.StartTime,
 				Icon:      icon,
-			})
+			}
 		}
 		return replies, nil
 	})
@@ -245,7 +248,10 @@ func (b *Backend) RegisterAllCommands(r *ipc.Router) {
 		if err := unmarshalArgs(raw, &args); err != nil {
 			return nil, err
 		}
-		label := ipc.WindowLabelFromContext(ctx)
+		label := ipc.NativeWindowLabelFromContext(ctx)
+		if label == "" {
+			label = ipc.WindowLabelFromContext(ctx)
+		}
 		if label == "" {
 			label = "main"
 		}
@@ -388,12 +394,12 @@ func resolveFrontendFS(cfg core.Config) (fs.FS, error) {
 }
 
 func init() {
-	runtime.LockOSThread()
+	goruntime.LockOSThread()
 }
 
 func main() {
 	smokeTest := flag.Bool("smoke-test", false, "run headless smoke verification and exit")
-	e2eProbe := flag.Bool("e2e-probe", false, "run live WKWebView DOM/metrics probe and print JSON report")
+	e2eProbe := flag.Bool("e2e-probe", false, "run live WebView DOM/metrics probe and print JSON report")
 	initialFilter := flag.String("filter", "", "optional initial process search filter for automated UI verification")
 	flag.Parse()
 
@@ -403,33 +409,153 @@ func main() {
 		os.Exit(1)
 	}
 
+	devMode := false
+	devOrigin := ""
+	if devURL := strings.TrimSpace(os.Getenv("GOURI_DEV_URL")); devURL != "" {
+		cfg.Build.DevURL = devURL
+		devMode = true
+		devOrigin = ipc.OriginFromURL(devURL)
+	}
+
+	distFS, err := resolveFrontendFS(cfg)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "resolve frontend: %v\n", err)
+		os.Exit(1)
+	}
+	cfg.Assets = distFS
+
+	protoRouter, err := protocol.NewFromConfig(cfg, devMode, ipc.NewBinaryRegistry())
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "protocol router: %v\n", err)
+		os.Exit(1)
+	}
+
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	router := ipc.NewRouter()
+	policy := BuildIPCPolicy(*smokeTest || *e2eProbe)
+	router.SetPolicy(policy)
 
 	var backend *Backend
-	opts := []darwin.Option{
-		darwin.WithLogger(logger),
-		darwin.WithRouter(func(ctx context.Context, raw []byte) (string, error) {
+	var app core.App
+	opts := []runtime.AppOption{
+		runtime.WithLogger(logger),
+		runtime.WithIPCPolicy(policy),
+		runtime.WithRouter(func(ctx context.Context, raw []byte) (string, error) {
 			resp := router.HandleRaw(ctx, raw)
 			return ipc.FormatResolveJS(resp)
 		}),
-		darwin.WithInitScript(ipc.BridgeScript()),
-		darwin.WithInitScript(plugin.OSInitScript()),
-		darwin.WithMenu(buildNeoHtopMenu()),
-		darwin.WithMenuHandler(func(id string) {
+		runtime.WithInitScript(ipc.BridgeScript()),
+		runtime.WithInitScript(plugin.OSInitScript()),
+		runtime.WithProtocolHandler("gouri", func(ctx context.Context, method, rawURL string, headers map[string]string, body []byte) (int, map[string]string, []byte) {
+			resp := protoRouter.Handle(ctx, method, rawURL, headers, body)
+			return resp.StatusCode, resp.Headers, resp.Data
+		}),
+		runtime.WithMenu(buildNeoHtopMenu()),
+		runtime.WithMenuHandler(func(id string) {
 			if backend != nil && backend.desktop != nil {
 				backend.desktop.HandleMenuEvent(id)
 			}
 		}),
+		// Match src-tauri/src/companion.rs window_event close interception.
+		runtime.WithOnWindowCloseRequested(func(label string) bool {
+			if backend == nil || backend.companion == nil {
+				return true
+			}
+			switch label {
+			case "overview":
+				backend.companion.Hide()
+				return false
+			case "settings", "about":
+				if ctrl := appWindowController(app); ctrl != nil {
+					_ = ctrl.HideWindow(label)
+				}
+				return false
+			case "main":
+				if backend.companion.KeepRunning() {
+					if ctrl := appWindowController(app); ctrl != nil {
+						_ = ctrl.HideWindow("main")
+					}
+					return false
+				}
+				if app != nil {
+					app.Quit()
+				}
+				return true
+			default:
+				return true
+			}
+		}),
+		// Hide overview popover automatically on blur.
+		runtime.WithOnWindowFocusChanged(func(label string, focused bool) {
+			if label == "overview" && !focused && backend != nil && backend.companion != nil {
+				backend.companion.Hide()
+			}
+		}),
+		// Match src-tauri/src/main.rs RunEvent::Reopen.
+		runtime.WithOnReopen(func(hasVisibleWindows bool) bool {
+			if backend == nil || backend.companion == nil {
+				return true
+			}
+			auxVisible := false
+			if vc, ok := app.(plugin.WindowVisibilityController); ok {
+				sVis, _ := vc.IsWindowVisible("settings")
+				aVis, _ := vc.IsWindowVisible("about")
+				auxVisible = sVis || aVis
+			}
+			if !hasVisibleWindows || !auxVisible {
+				_ = backend.companion.OpenMain()
+			}
+			return true
+		}),
+		// Route external <a target="_blank"> and external HTTP(S) link clicks to system browser.
+		runtime.WithOnNavigation(func(req core.NavigationRequest) bool {
+			trimmed := strings.TrimSpace(req.URL)
+			u, parseErr := url.Parse(trimmed)
+			scheme := ""
+			if parseErr == nil {
+				scheme = strings.ToLower(u.Scheme)
+			}
+			openExternal := func(target string) {
+				go func() {
+					ctx := ipc.WithNativeWindowLabel(context.Background(), "main")
+					ctx = ipc.WithOrigin(ctx, "gouri://localhost")
+					argBytes, _ := json.Marshal(map[string]string{"path": target})
+					_ = router.Handle(ctx, core.InvokeRequest{
+						ID:   "nav-open",
+						Cmd:  plugin.CmdShellOpen,
+						Args: argBytes,
+					})
+				}()
+			}
+			if req.IsNewWindow {
+				if (scheme == "http" || scheme == "https") && u != nil && u.Host != "" {
+					openExternal(trimmed)
+				}
+				return false
+			}
+			if scheme == "gouri" || scheme == "about" || scheme == "" {
+				return true
+			}
+			if devMode && devOrigin != "" && ipc.OriginFromURL(trimmed) == devOrigin {
+				return true
+			}
+			if (scheme == "http" || scheme == "https") && u != nil && u.Host != "" && req.NavigationType == core.NavigationLinkClicked {
+				openExternal(trimmed)
+			}
+			return false
+		}),
 	}
 
+	if devMode {
+		opts = append(opts, runtime.WithDevMode(true))
+	}
 	if *smokeTest {
-		opts = append(opts, darwin.WithSmokeTest(12*time.Second))
+		opts = append(opts, runtime.WithSmokeTest(12*time.Second))
 	}
 
 	// Optional E2E probe script injected before navigation when --e2e-probe or --smoke-test is passed.
 	if *smokeTest || *e2eProbe {
-		opts = append(opts, darwin.WithInitScript(`
+		opts = append(opts, runtime.WithInitScript(`
 (() => {
   const s = (window.__GOURI_CUJ_PROBE__ = window.__GOURI_CUJ_PROBE__ || { jsErrors: [], consoleErrors: [], consoleWarnings: [] });
   if (!s.installed) {
@@ -445,45 +571,18 @@ func main() {
 `))
 	}
 
-	app, err := darwin.NewApp(opts...)
+	app, err = runtime.NewApp(opts...)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "init darwin app: %v\n", err)
+		fmt.Fprintf(os.Stderr, "init runtime app: %v\n", err)
 		os.Exit(1)
 	}
-
-	devMode := false
-	if devURL := strings.TrimSpace(os.Getenv("GOURI_DEV_URL")); devURL != "" {
-		cfg.Build.DevURL = devURL
-		devMode = true
-	}
-
-	distFS, err := resolveFrontendFS(cfg)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "resolve frontend: %v\n", err)
-		os.Exit(1)
-	}
-	cfg.Assets = distFS
 
 	if err := app.Configure(cfg); err != nil {
 		fmt.Fprintf(os.Stderr, "configure app: %v\n", err)
 		os.Exit(1)
 	}
 
-	protoRouter, err := protocol.NewFromConfig(cfg, devMode, ipc.NewBinaryRegistry())
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "protocol router: %v\n", err)
-		os.Exit(1)
-	}
-	if err := protocol.AttachDarwin(app, protoRouter); err != nil {
-		fmt.Fprintf(os.Stderr, "attach darwin protocol: %v\n", err)
-		os.Exit(1)
-	}
-
-	if err := plugin.RegisterAllOnRouter(
-		router,
-		plugin.WithAppConfig(cfg),
-		plugin.WithWindowController(app),
-	); err != nil {
+	if err := RegisterSafePlugins(router, cfg, app, NewAppEventEmitter(app)); err != nil {
 		fmt.Fprintf(os.Stderr, "register plugins: %v\n", err)
 		os.Exit(1)
 	}
@@ -492,90 +591,38 @@ func main() {
 	backend = NewBackend(app, configDir)
 	backend.RegisterAllCommands(router)
 
-	// Match src-tauri/src/companion.rs window_event close interception.
-	app.SetOnWindowCloseRequested(func(label string) bool {
-		switch label {
-		case "overview":
-			backend.companion.Hide()
-			return false
-		case "settings", "about":
-			_ = app.HideWindow(label)
-			return false
-		case "main":
-			if backend.companion.KeepRunning() {
-				_ = app.HideWindow("main")
-				return false
-			}
-			app.Quit()
-			return true
-		default:
-			return true
-		}
-	})
-
-	// Match src-tauri/src/main.rs RunEvent::Reopen.
-	app.SetOnReopen(func(hasVisibleWindows bool) bool {
-		auxVisible := app.WindowIsVisible("settings") || app.WindowIsVisible("about")
-		if !hasVisibleWindows || !auxVisible {
-			_ = backend.companion.OpenMain()
-		}
-		return true
-	})
-
 	if q := strings.TrimSpace(*initialFilter); q != "" {
 		qJSON, _ := json.Marshal(q)
 		go func() {
 			time.Sleep(2500 * time.Millisecond)
-			if w, ok := app.WindowByLabel("main"); ok {
-				_ = w.Eval(`(function(){
+			_ = evalWindowJS(app, "main", `(function(){
   const input = document.querySelector('input[aria-label="Search processes"]');
   if (input) {
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-    setter.call(input, ` + string(qJSON) + `);
+    setter.call(input, `+string(qJSON)+`);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 })();`)
-			}
 		}()
 	}
 
 	if *smokeTest || *e2eProbe {
 		router.Bind("__e2e_report", func(_ context.Context, raw json.RawMessage) (any, error) {
 			fmt.Fprintf(os.Stdout, "E2E_REPORT=%s\n", string(raw))
-			if q := strings.TrimSpace(*initialFilter); q != "" {
-		qJSON, _ := json.Marshal(q)
-		go func() {
-			time.Sleep(2500 * time.Millisecond)
-			if w, ok := app.WindowByLabel("main"); ok {
-				_ = w.Eval(`(function(){
-  const input = document.querySelector('input[aria-label="Search processes"]');
-  if (input) {
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-    setter.call(input, ` + string(qJSON) + `);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-})();`)
-			}
-		}()
-	}
-
-	if *smokeTest || *e2eProbe {
-				go func() {
-					time.Sleep(150 * time.Millisecond)
-					app.Quit()
-				}()
-			}
+			go func() {
+				time.Sleep(150 * time.Millisecond)
+				app.Quit()
+			}()
 			return true, nil
 		})
 		go func() {
 			deadline := time.Now().Add(8 * time.Second)
 			evalReport := func(force bool) {
-				if w, ok := app.WindowByLabel("main"); ok {
-					forceStr := "false"
-					if force {
-						forceStr = "true"
-					}
-					_ = w.Eval(`(function(){
+				forceStr := "false"
+				if force {
+					forceStr = "true"
+				}
+				_ = evalWindowJS(app, "main", `(function(){
   const rows = document.querySelectorAll('tbody tr, [data-slot="table-row"], tr').length;
   const text = (document.body && document.body.innerText) || '';
   const hasCPU = /CPU/i.test(text) && /%/.test(text);
@@ -586,9 +633,9 @@ func main() {
     return st.display !== 'none' && st.visibility !== 'hidden' && i.getClientRects().length > 0 && !(i.complete && i.naturalWidth > 0);
   }).length;
   const s = window.__GOURI_CUJ_PROBE__ || { jsErrors: [], consoleErrors: [], consoleWarnings: [] };
-  if (` + forceStr + ` || (rows >= 5 && hasCPU && hasMem)) {
+  if (`+forceStr+` || (rows >= 5 && hasCPU && hasMem)) {
     window.__GOURI__.invoke('__e2e_report', {
-      forced: ` + forceStr + `,
+      forced: `+forceStr+`,
       url: location.href,
       title: document.title,
       rows: rows,
@@ -604,7 +651,6 @@ func main() {
     });
   }
 })();`)
-				}
 			}
 			for time.Now().Before(deadline) {
 				time.Sleep(1500 * time.Millisecond)

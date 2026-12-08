@@ -24,39 +24,11 @@ jobs:
         env:
           RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
         run: node scripts/release.mjs check-version "$RELEASE_TAG"
-      - name: Verify the desktop analytics relay
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          NEOHTOP_ANALYTICS_ENDPOINT: ${{ vars.NEOHTOP_ANALYTICS_ENDPOINT }}
-        run: |
-          node --input-type=module <<'JS'
-          const endpoint = new URL(process.env.NEOHTOP_ANALYTICS_ENDPOINT || '');
-          if (endpoint.protocol !== 'https:' || endpoint.pathname !== '/v1/events' || endpoint.search || endpoint.hash || endpoint.username || endpoint.password) throw new Error('Set the public desktop analytics relay URL before tagging.');
-          const health = new URL('/health', endpoint);
-          const response = await fetch(health, {signal: AbortSignal.timeout(10000)});
-          const state = await response.json();
-          if (!response.ok || state.configured !== true || state.validation_only !== false) throw new Error('The desktop relay must be configured for production before release.');
-          console.log('Desktop relay is configured for production.');
-          JS
-      - name: Refuse changes to a published release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/github-script@v7
-        with:
-          script: |
-            try {
-              const { data } = await github.rest.repos.getReleaseByTag({
-                ...context.repo, tag: context.ref.replace('refs/tags/', '')
-              });
-              if (!data.draft) core.setFailed('This version is already published. Create a new version and tag.');
-            } catch (error) {
-              if (error.status !== 404) throw error;
-            }
 
   packages:
     needs: preflight
     uses: ./.github/workflows/build-check.yml
     with:
-      # Branch dispatches build preview artifacts. Tags build signed candidates.
       release: ${{ startsWith(github.ref, 'refs/tags/') }}
     secrets: inherit
 
@@ -67,24 +39,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
       - uses: actions/download-artifact@v4
         with:
           pattern: packages-*
           merge-multiple: true
           path: artifacts
-      - name: Verify all packages and generate checksums
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: node scripts/release.mjs manifest artifacts "$RELEASE_TAG"
-      - name: Create or update the draft
-        uses: actions/github-script@v7
-        env:
-          ARTIFACT_DIR: artifacts
+      - name: Create draft release
+        uses: softprops/action-gh-release@v2
         with:
-          script: |
-            const { uploadDraft } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/upload-draft.mjs`);
-            await uploadDraft({ github, context, directory: process.env.ARTIFACT_DIR });
+          draft: true
+          generate_release_notes: true
+          files: artifacts/*

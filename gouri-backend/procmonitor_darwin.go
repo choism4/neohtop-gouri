@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"os/exec"
 	"os/user"
 	"path/filepath"
 	"sort"
@@ -21,16 +20,148 @@ import (
 )
 
 const (
-	procPIDTaskAllInfo = 2
-	procPIDTBSDInfo    = 3
-	rusageInfoV4       = 4
-	procPIDPathMax     = 4096
+	ctlKern               = 1
+	kernArgMax            = 8
+	kernProcArgs2         = 49
+	procPIDListFDs        = 1
+	procPIDTaskAllInfo    = 2
+	procPIDTBSDInfo       = 3
+	procPIDVnodePathInfo  = 9
+	procPIDFDSocketInfo   = 3
+	proxFDTypeSocket      = 2
+	sockInfoIn            = 1
+	sockInfoTCP           = 2
+	tsiSListen            = 1
+	afInet                = 2
+	afInet6               = 30
+	procPIDPathMax        = 4096
+	maxProcArgsBufferSize = 256 * 1024
 )
+
+// Typed C ABI structs verified against macOS SDK (<sys/proc_info.h>, <sys/resource.h>).
+type darwinProcBSDInfo struct {
+	Flags       uint32
+	Status      uint32
+	XStatus     uint32
+	PID         uint32
+	PPID        uint32
+	UID         uint32
+	GID         uint32
+	RUID        uint32
+	RGID        uint32
+	SVUID       uint32
+	SVGID       uint32
+	RFU1        uint32
+	Comm        [16]byte
+	Name        [32]byte
+	NFiles      uint32
+	PGID        uint32
+	PJobc       uint32
+	ETermDev    uint32
+	ETermPGID   uint32
+	Nice        int32
+	StartTVSec  uint64
+	StartTVUSec uint64
+}
+
+type darwinProcTaskInfo struct {
+	VirtualSize      uint64
+	ResidentSize     uint64
+	TotalUser        uint64
+	TotalSystem      uint64
+	ThreadsUser      uint64
+	ThreadsSystem    uint64
+	Policy           int32
+	Faults           int32
+	Pageins          int32
+	CowFaults        int32
+	MessagesSent     int32
+	MessagesReceived int32
+	SyscallsMach     int32
+	SyscallsUnix     int32
+	CSw              int32
+	ThreadNum        int32
+	NumRunning       int32
+	Priority         int32
+}
+
+type darwinProcTaskAllInfo struct {
+	PInfo  darwinProcBSDInfo
+	PTInfo darwinProcTaskInfo
+}
+
+type darwinRusageInfoV4 struct {
+	UUID                      [16]byte
+	UserTime                  uint64
+	SystemTime                uint64
+	PkgIdleWkups              uint64
+	InterruptWkups            uint64
+	Pageins                   uint64
+	WiredSize                 uint64
+	ResidentSize              uint64
+	PhysFootprint             uint64
+	ProcStartAbstime          uint64
+	ProcExitAbstime           uint64
+	ChildUserTime             uint64
+	ChildSystemTime           uint64
+	ChildPkgIdleWkups         uint64
+	ChildIntWkups             uint64
+	ChildPageins              uint64
+	ChildElapsedAbst          uint64
+	DiskIOBytesRead           uint64
+	DiskIOBytesWritten        uint64
+	CPUTimeQoSDefault         uint64
+	CPUTimeQoSMaintenance     uint64
+	CPUTimeQoSBackground      uint64
+	CPUTimeQoSUtility         uint64
+	CPUTimeQoSLegacy          uint64
+	CPUTimeQoSUserInitiated   uint64
+	CPUTimeQoSUserInteractive uint64
+	BilledSystemTime          uint64
+	ServicedSystemTime        uint64
+	LogicalWrites             uint64
+	LifetimeMaxPhysFootprint  uint64
+	Instructions              uint64
+	Cycles                    uint64
+	BilledEnergy              uint64
+	ServicedEnergy            uint64
+	IntervalMaxPhysFootprint  uint64
+	Unused                    uint64
+}
+
+type darwinVnodeInfoPath struct {
+	_    [152]byte
+	Path [1024]byte
+}
+
+type darwinProcVnodePathInfo struct {
+	Cdir darwinVnodeInfoPath
+	Rdir darwinVnodeInfoPath
+}
+
+type darwinProcFDInfo struct {
+	FD     int32
+	FDType uint32
+}
+
+type darwinSocketFDInfo struct {
+	FileInfo [136]byte
+	SOIStat  [48]byte
+	Family   int32
+	_        [68]byte
+	Kind     int32
+	_        [8]byte
+	LPortRaw [4]byte
+	_        [72]byte
+	TCPState int32
+	_        [444]byte
+}
 
 var (
 	procLibOnce      sync.Once
 	fnProcListAll    func(buffer unsafe.Pointer, buffersize int32) int32
 	fnProcPIDInfo    func(pid int32, flavor int32, arg uint64, buffer unsafe.Pointer, buffersize int32) int32
+	fnProcPIDFDInfo  func(pid int32, fd int32, flavor int32, buffer unsafe.Pointer, buffersize int32) int32
 	fnProcPIDRUsage  func(pid int32, flavor int32, buffer unsafe.Pointer) int32
 	fnProcPIDPath    func(pid int32, buffer unsafe.Pointer, buffersize uint32) int32
 	fnMachTimebase   func(info unsafe.Pointer) int32
@@ -38,6 +169,7 @@ var (
 	fnGetSid         func(pid int32) int32
 	timebaseNumer    uint64 = 1
 	timebaseDenom    uint64 = 1
+	cachedKernArgMax int    = maxProcArgsBufferSize
 )
 
 func initProcLib() {
@@ -48,6 +180,7 @@ func initProcLib() {
 		}
 		purego.RegisterLibFunc(&fnProcListAll, lib, "proc_listallpids")
 		purego.RegisterLibFunc(&fnProcPIDInfo, lib, "proc_pidinfo")
+		purego.RegisterLibFunc(&fnProcPIDFDInfo, lib, "proc_pidfdinfo")
 		purego.RegisterLibFunc(&fnProcPIDRUsage, lib, "proc_pid_rusage")
 		purego.RegisterLibFunc(&fnProcPIDPath, lib, "proc_pidpath")
 		purego.RegisterLibFunc(&fnMachTimebase, lib, "mach_timebase_info")
@@ -59,6 +192,20 @@ func initProcLib() {
 			timebaseNumer = uint64(tb[0])
 			timebaseDenom = uint64(tb[1])
 		}
+		if fnSysctl != nil {
+			mib := [2]int32{ctlKern, kernArgMax}
+			var argMax int32
+			sz := unsafe.Sizeof(argMax)
+			if fnSysctl(&mib[0], 2, unsafe.Pointer(&argMax), &sz, nil, 0) == 0 && argMax > 0 {
+				v := int(argMax)
+				if v > maxProcArgsBufferSize {
+					v = maxProcArgsBufferSize
+				}
+				if v >= 16384 {
+					cachedKernArgMax = v
+				}
+			}
+		}
 	})
 }
 
@@ -66,7 +213,6 @@ func machTicksToNS(ticks uint64) uint64 {
 	if timebaseNumer == timebaseDenom {
 		return ticks
 	}
-	// Avoid overflow on large tick counts.
 	q := ticks / timebaseDenom
 	r := ticks % timebaseDenom
 	return q*timebaseNumer + (r*timebaseNumer)/timebaseDenom
@@ -85,6 +231,7 @@ type procStaticCache struct {
 	name      string
 	command   string
 	exePath   string
+	root      string
 	user      string
 	environ   []string
 }
@@ -103,7 +250,6 @@ func NewProcessMonitor() *ProcessMonitor {
 		prevSamples: make(map[uint32]procCPUSample),
 		staticCache: make(map[uint32]procStaticCache),
 	}
-	// Warm baseline CPU counters so first UI frame already shows real CPU %.
 	_, _ = pm.CollectProcesses()
 	return pm
 }
@@ -129,7 +275,6 @@ func cStringBytes(b []byte) string {
 }
 
 func formatBSDStatus(pbiStatus uint32) string {
-	// Darwin BSD proc statuses: SIDL=1, SRUN=2, SSLEEP=3, SSTOP=4, SZOMB=5
 	switch pbiStatus {
 	case 2:
 		return "Running"
@@ -154,19 +299,54 @@ func readProcPath(pid int32) string {
 	return string(buf[:n])
 }
 
+func readProcRoot(pid int32) string {
+	if fnProcPIDInfo == nil {
+		return ""
+	}
+	var vn darwinProcVnodePathInfo
+	ret := fnProcPIDInfo(pid, procPIDVnodePathInfo, 0, unsafe.Pointer(&vn), int32(unsafe.Sizeof(vn)))
+	if ret < int32(unsafe.Sizeof(vn)) {
+		return ""
+	}
+	rdir := cStringBytes(vn.Rdir.Path[:])
+	if rdir != "" {
+		return rdir
+	}
+	return "/"
+}
+
 // readProcArgsAndEnv uses sysctl KERN_PROCARGS2 ({CTL_KERN=1, KERN_PROCARGS2=49, pid})
-// to extract exact argv and environ for processes owned by the current user.
+// with dynamic buffer growth up to KERN_ARGMAX (256 KiB cap) and collects all environ entries.
 func readProcArgsAndEnv(pid int32) (string, []string) {
 	if fnSysctl == nil {
 		return "", []string{}
 	}
-	mib := [3]int32{1, 49, pid}
-	var size uintptr = 16384
-	buf := make([]byte, size)
-	if fnSysctl(&mib[0], 3, unsafe.Pointer(&buf[0]), &size, nil, 0) != 0 || size < 4 {
+	mib := [3]int32{ctlKern, kernProcArgs2, pid}
+	maxCap := cachedKernArgMax
+	if maxCap < 32768 {
+		maxCap = maxProcArgsBufferSize
+	}
+	var data []byte
+	for capSize := 16384; capSize <= maxCap; capSize *= 2 {
+		buf := make([]byte, capSize)
+		size := uintptr(capSize)
+		if fnSysctl(&mib[0], 3, unsafe.Pointer(&buf[0]), &size, nil, 0) == 0 && size >= 4 {
+			if int(size) < capSize || capSize*2 > maxCap {
+				data = buf[:size]
+				break
+			}
+			// Buffer was completely filled; retry with larger capacity in case data was truncated.
+			data = buf[:size]
+			continue
+		}
+		if capSize*2 > maxCap && len(data) == 0 {
+			return "", []string{}
+		}
+	}
+	if len(data) < 4 {
 		return "", []string{}
 	}
-	data := buf[:size]
+
 	argc := int(binary.LittleEndian.Uint32(data[0:4]))
 	pos := 4
 
@@ -192,7 +372,7 @@ func readProcArgsAndEnv(pid int32) (string, []string) {
 	}
 
 	env := make([]string, 0)
-	for pos < len(data) && len(env) < 64 {
+	for pos < len(data) {
 		if data[pos] == 0 {
 			pos++
 			continue
@@ -238,8 +418,8 @@ func (pm *ProcessMonitor) CollectProcesses() ([]ProcessInfo, error) {
 	seen := make(map[uint32]struct{}, numPIDs)
 	out := make([]ProcessInfo, 0, numPIDs)
 
-	var allBuf [232]byte
-	var ruBuf [296]byte
+	var allInfo darwinProcTaskAllInfo
+	var ruInfo darwinRusageInfoV4
 
 	for i := 0; i < numPIDs; i++ {
 		pid := pids[i]
@@ -252,61 +432,48 @@ func (pm *ProcessMonitor) CollectProcesses() ([]ProcessInfo, error) {
 		}
 
 		hasTask := false
-		ret := fnProcPIDInfo(pid, procPIDTaskAllInfo, 0, unsafe.Pointer(&allBuf[0]), int32(len(allBuf)))
-		if ret == 232 {
+		ret := fnProcPIDInfo(pid, procPIDTaskAllInfo, 0, unsafe.Pointer(&allInfo), int32(unsafe.Sizeof(allInfo)))
+		if ret == int32(unsafe.Sizeof(allInfo)) {
 			hasTask = true
 		} else {
-			ret = fnProcPIDInfo(pid, procPIDTBSDInfo, 0, unsafe.Pointer(&allBuf[0]), 136)
-			if ret < 136 {
+			ret = fnProcPIDInfo(pid, procPIDTBSDInfo, 0, unsafe.Pointer(&allInfo.PInfo), int32(unsafe.Sizeof(allInfo.PInfo)))
+			if ret < int32(unsafe.Sizeof(allInfo.PInfo)) {
 				continue
 			}
 		}
 		seen[uPID] = struct{}{}
 
-		// proc_bsdinfo offsets (verified against darwin/arm64 SDK headers):
-		// pbi_status=4, pbi_pid=12, pbi_ppid=16, pbi_uid=20, pbi_comm=48..64, pbi_name=64..96, pbi_start_tvsec=120
-		statusCode := binary.LittleEndian.Uint32(allBuf[4:8])
-		ppid := binary.LittleEndian.Uint32(allBuf[16:20])
-		uid := binary.LittleEndian.Uint32(allBuf[20:24])
-		comm := cStringBytes(allBuf[48:64])
-		pbiName := cStringBytes(allBuf[64:96])
-		startTime := binary.LittleEndian.Uint64(allBuf[120:128])
+		statusCode := allInfo.PInfo.Status
+		ppid := allInfo.PInfo.PPID
+		uid := allInfo.PInfo.UID
+		comm := cStringBytes(allInfo.PInfo.Comm[:])
+		pbiName := cStringBytes(allInfo.PInfo.Name[:])
+		startTime := allInfo.PInfo.StartTVSec
 
 		var virtMem, rssMem, totalCPUNS uint64
 		var threads *uint32
 		if hasTask {
-			// proc_taskinfo starts at offset 136 in proc_taskallinfo:
-			// pti_virtual_size=0, pti_resident_size=8, pti_total_user=16, pti_total_system=24, pti_threadnum=84
-			t := allBuf[136:]
-			virtMem = binary.LittleEndian.Uint64(t[0:8])
-			rssMem = binary.LittleEndian.Uint64(t[8:16])
-			userTicks := binary.LittleEndian.Uint64(t[16:24])
-			sysTicks := binary.LittleEndian.Uint64(t[24:32])
-			totalCPUNS = machTicksToNS(userTicks + sysTicks)
-			th := binary.LittleEndian.Uint32(t[84:88])
-			if th > 0 {
+			virtMem = allInfo.PTInfo.VirtualSize
+			rssMem = allInfo.PTInfo.ResidentSize
+			totalCPUNS = machTicksToNS(allInfo.PTInfo.TotalUser + allInfo.PTInfo.TotalSystem)
+			if allInfo.PTInfo.ThreadNum > 0 {
+				th := uint32(allInfo.PTInfo.ThreadNum)
 				threads = &th
 			}
 		}
 
 		var diskRead, diskWrite uint64
-		if fnProcPIDRUsage != nil && fnProcPIDRUsage(pid, rusageInfoV4, unsafe.Pointer(&ruBuf[0])) == 0 {
-			// rusage_info_v4 offsets: ri_user_time=16, ri_system_time=24, ri_phys_footprint=72,
-			// ri_diskio_bytesread=144, ri_diskio_byteswritten=152
-			ruUser := binary.LittleEndian.Uint64(ruBuf[16:24])
-			ruSys := binary.LittleEndian.Uint64(ruBuf[24:32])
-			ruPhys := binary.LittleEndian.Uint64(ruBuf[72:80])
-			diskRead = binary.LittleEndian.Uint64(ruBuf[144:152])
-			diskWrite = binary.LittleEndian.Uint64(ruBuf[152:160])
+		if fnProcPIDRUsage != nil && fnProcPIDRUsage(pid, 4, unsafe.Pointer(&ruInfo)) == 0 {
+			diskRead = ruInfo.DiskIOBytesRead
+			diskWrite = ruInfo.DiskIOBytesWritten
 			if totalCPUNS == 0 {
-				totalCPUNS = machTicksToNS(ruUser + ruSys)
+				totalCPUNS = machTicksToNS(ruInfo.UserTime + ruInfo.SystemTime)
 			}
-			if rssMem == 0 && ruPhys > 0 {
-				rssMem = ruPhys
+			if rssMem == 0 && ruInfo.PhysFootprint > 0 {
+				rssMem = ruInfo.PhysFootprint
 			}
 		}
 
-		// Compute real CPU% and disk delta since last sample for this (pid, startTime).
 		var cpuPct float32
 		var dRead, dWrite uint64
 		if prev, ok := pm.prevSamples[uPID]; ok && prev.startTime == startTime {
@@ -361,6 +528,7 @@ func (pm *ProcessMonitor) CollectProcesses() ([]ProcessInfo, error) {
 				name:      name,
 				command:   cmdStr,
 				exePath:   exePath,
+				root:      readProcRoot(pid),
 				user:      pm.resolveUserLocked(uid),
 				environ:   env,
 			}
@@ -397,7 +565,7 @@ func (pm *ProcessMonitor) CollectProcesses() ([]ProcessInfo, error) {
 			Command:       cached.command,
 			Threads:       threads,
 			Environ:       envOut,
-			Root:          "",
+			Root:          cached.root,
 			VirtualMemory: virtMem,
 			StartTime:     startTime,
 			RunTime:       runTime,
@@ -407,7 +575,6 @@ func (pm *ProcessMonitor) CollectProcesses() ([]ProcessInfo, error) {
 		})
 	}
 
-	// Prune exited PIDs from caches.
 	for pid := range pm.prevSamples {
 		if _, ok := seen[pid]; !ok {
 			delete(pm.prevSamples, pid)
@@ -434,56 +601,87 @@ func KillProcess(pid uint32) bool {
 	return syscall.Kill(int(pid), syscall.SIGKILL) == nil
 }
 
-// collectPortsByPID collects real local bound TCP LISTEN + UDP ports per PID on demand.
+// collectPortsByPID inspects socket file descriptors directly via libproc
+// (PROC_PIDLISTFDS + PROC_PIDFDSOCKETINFO) with zero subprocess spawning.
 func collectPortsByPID() (map[uint32][]uint16, error) {
-	cmd := exec.Command("lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-iUDP", "-F", "pn")
-	out, err := cmd.Output()
-	if err != nil && len(out) == 0 {
-		return nil, fmt.Errorf("Local ports could not be read: %w", err)
+	initProcLib()
+	if fnProcListAll == nil || fnProcPIDInfo == nil || fnProcPIDFDInfo == nil {
+		return nil, fmt.Errorf("Local ports could not be read: libproc unavailable")
 	}
+	count := fnProcListAll(nil, 0)
+	if count <= 0 {
+		return map[uint32][]uint16{}, nil
+	}
+	pids := make([]int32, count+64)
+	nBytes := fnProcListAll(unsafe.Pointer(&pids[0]), int32(len(pids)*4))
+	if nBytes <= 0 {
+		return map[uint32][]uint16{}, nil
+	}
+	numPIDs := int(nBytes) / 4
+	if numPIDs > len(pids) {
+		numPIDs = len(pids)
+	}
+
 	result := make(map[uint32][]uint16)
-	seen := make(map[uint32]map[uint16]struct{})
-	var currentPID uint32
-	for _, line := range strings.Split(string(out), "\n") {
-		if len(line) < 2 {
+	fdSize := int32(unsafe.Sizeof(darwinProcFDInfo{}))
+	var sockInfo darwinSocketFDInfo
+	sockSize := int32(unsafe.Sizeof(sockInfo))
+
+	for i := 0; i < numPIDs; i++ {
+		pid := pids[i]
+		if pid <= 0 {
 			continue
 		}
-		switch line[0] {
-		case 'p':
-			if v, err := strconv.ParseUint(line[1:], 10, 32); err == nil {
-				currentPID = uint32(v)
-			} else {
-				currentPID = 0
-			}
-		case 'n':
-			if currentPID == 0 {
+		bufBytes := fnProcPIDInfo(pid, procPIDListFDs, 0, nil, 0)
+		if bufBytes <= 0 {
+			continue
+		}
+		numFDs := int(bufBytes/fdSize) + 8
+		fds := make([]darwinProcFDInfo, numFDs)
+		gotBytes := fnProcPIDInfo(pid, procPIDListFDs, 0, unsafe.Pointer(&fds[0]), int32(len(fds))*fdSize)
+		if gotBytes <= 0 {
+			continue
+		}
+		gotFDs := int(gotBytes / fdSize)
+		var portSet map[uint16]struct{}
+		uPID := uint32(pid)
+
+		for j := 0; j < gotFDs; j++ {
+			if fds[j].FDType != proxFDTypeSocket {
 				continue
 			}
-			// Format: host:port or host:port->remote:port
-			spec := line[1:]
-			if arrow := strings.Index(spec, "->"); arrow >= 0 {
-				spec = spec[:arrow]
-			}
-			colon := strings.LastIndexByte(spec, ':')
-			if colon < 0 {
+			ret := fnProcPIDFDInfo(pid, fds[j].FD, procPIDFDSocketInfo, unsafe.Pointer(&sockInfo), sockSize)
+			if ret < sockSize {
 				continue
 			}
-			portVal, err := strconv.ParseUint(spec[colon+1:], 10, 16)
-			if err != nil || portVal == 0 {
+			if sockInfo.Family != afInet && sockInfo.Family != afInet6 {
 				continue
 			}
-			port := uint16(portVal)
-			if seen[currentPID] == nil {
-				seen[currentPID] = make(map[uint16]struct{})
+			switch sockInfo.Kind {
+			case sockInfoTCP:
+				if sockInfo.TCPState != tsiSListen {
+					continue
+				}
+			case sockInfoIn:
+				// Bound UDP socket.
+			default:
+				continue
 			}
-			if _, ok := seen[currentPID][port]; !ok {
-				seen[currentPID][port] = struct{}{}
-				result[currentPID] = append(result[currentPID], port)
+			port := binary.BigEndian.Uint16(sockInfo.LPortRaw[:2])
+			if port == 0 {
+				continue
+			}
+			if portSet == nil {
+				portSet = make(map[uint16]struct{})
+			}
+			if _, ok := portSet[port]; !ok {
+				portSet[port] = struct{}{}
+				result[uPID] = append(result[uPID], port)
 			}
 		}
-	}
-	for pid := range result {
-		sort.Slice(result[pid], func(i, j int) bool { return result[pid][i] < result[pid][j] })
+		if len(result[uPID]) > 1 {
+			sort.Slice(result[uPID], func(a, b int) bool { return result[uPID][a] < result[uPID][b] })
+		}
 	}
 	return result, nil
 }

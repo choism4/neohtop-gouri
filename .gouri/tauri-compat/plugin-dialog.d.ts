@@ -42,10 +42,12 @@ export function ask(
   options?: string | MessageDialogOptions
 ): Promise<boolean>;
 
+export type MessageDialogResult = 'Yes' | 'No' | 'Ok' | 'Cancel' | (string & {});
+
 export function message(
   message: string,
   options?: string | MessageDialogOptions
-): Promise<void>;
+): Promise<MessageDialogResult>;
 
 export function confirm(
   message: string,

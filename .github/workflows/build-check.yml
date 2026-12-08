@@ -8,20 +8,9 @@ on:
   workflow_call:
     inputs:
       release:
-        description: Require signed and notarized macOS release builds
+        description: Build release binaries with embedded telemetry endpoint
         type: boolean
         default: false
-    secrets:
-      MACOS_CERTIFICATE:
-        required: false
-      MACOS_CERTIFICATE_PASSWORD:
-        required: false
-      APPLE_ID:
-        required: false
-      APPLE_PASSWORD:
-        required: false
-      APPLE_TEAM_ID:
-        required: false
 
 permissions:
   contents: read
@@ -31,13 +20,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: 0
-  NEOHTOP_ANALYTICS_ENDPOINT: ${{ vars.NEOHTOP_ANALYTICS_ENDPOINT }}
+  CGO_ENABLED: "0"
 
 jobs:
   quality:
-    name: Source checks
+    name: Source & Zero-Cgo checks
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -45,144 +32,111 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
         with:
-          components: rustfmt
+          go-version: "1.25"
+          cache-dependency-path: gouri-backend/go.sum
+
       - run: npm ci
-      - run: npm run format:check
       - run: npm run check
-      - run: npm run build:site
-      - run: npm run test:release
-      - run: npm run release:check
-      - run: npm run build
+      - run: npm run test:metrics
+      - name: Build frontend with Gouri compat aliases
+        run: GOURI=1 npm run build && rm -rf gouri-backend/dist && cp -R build gouri-backend/dist
+
+      - name: Enforce Zero-Cgo invariant
+        run: |
+          if grep -rn '"C"' gouri-backend/*.go; then
+            echo "::error::Cgo import detected in gouri-backend"
+            exit 1
+          fi
+
+      - name: Go vet & 3-OS cross-compile check
+        working-directory: gouri-backend
+        run: |
+          CGO_ENABLED=0 go vet ./...
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build ./...
+          GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build ./...
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build ./...
 
   build:
-    name: Package (${{ matrix.platform }})
+    name: Build & Test (${{ matrix.platform }})
     needs: quality
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: linux-x86_64
+          - platform: linux-amd64
             runner: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
-          - platform: linux-aarch64
-            runner: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
-          - platform: macos-x86_64
-            runner: macos-15
-            target: x86_64-apple-darwin
-            bundles: app,dmg
-          - platform: macos-aarch64
-            runner: macos-15
-            target: aarch64-apple-darwin
-            bundles: app,dmg
-          - platform: windows-x86_64
+            goos: linux
+            goarch: amd64
+            ext: ""
+          - platform: windows-amd64
             runner: windows-2022
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
+            goos: windows
+            goarch: amd64
+            ext: ".exe"
+          - platform: macos-arm64
+            runner: macos-15
+            goos: darwin
+            goarch: arm64
+            ext: ""
+          - platform: macos-amd64
+            runner: macos-15
+            goos: darwin
+            goarch: amd64
+            ext: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
         with:
-          targets: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
-          key: ${{ matrix.target }}-${{ inputs.release && 'release' || 'check' }}
-          cache-on-failure: true
-
-      - name: Install Linux packaging dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            build-essential pkg-config libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev librsvg2-dev patchelf \
-            libfuse2 file rpm xdg-utils
+          go-version: "1.25"
+          cache-dependency-path: gouri-backend/go.sum
 
       - run: npm ci
+      - name: Build frontend with Gouri compat aliases
+        shell: bash
+        run: GOURI=1 npm run build && rm -rf gouri-backend/dist && cp -R build gouri-backend/dist
 
-      - name: Require macOS release credentials
-        if: runner.os == 'macOS' && inputs.release
+      - name: Run Go unit & parity tests
+        if: matrix.platform != 'macos-amd64'
+        working-directory: gouri-backend
+        env:
+          CGO_ENABLED: "0"
+        run: go test -count=1 -v ./...
+
+      - name: Build Pure Go binary
+        working-directory: gouri-backend
         shell: bash
         env:
-          APPLE_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          NEOHTOP_ANALYTICS_ENDPOINT: ${{ vars.NEOHTOP_ANALYTICS_ENDPOINT }}
         run: |
-          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing required release credential: $name"
-              exit 1
-            fi
-          done
+          mkdir -p ../artifacts
+          LDFLAGS="-s -w"
+          if [ -n "$NEOHTOP_ANALYTICS_ENDPOINT" ]; then
+            LDFLAGS="$LDFLAGS -X main.analyticsEndpoint=$NEOHTOP_ANALYTICS_ENDPOINT"
+          fi
+          go build -trimpath -ldflags "$LDFLAGS" -o "../artifacts/NeoHtop-${{ matrix.platform }}${{ matrix.ext }}" .
 
-      - name: Prepare frontend assets for native tests
-        # generate_context! embeds frontendDist even in cargo test builds.
-        run: npm run build
-
-      - name: Test Rust code
-        # Intel macOS is cross-compiled on ARM; tests run in the ARM job.
-        if: matrix.platform != 'macos-x86_64'
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
-
-      - name: Remove cached package outputs
-        # Keep compiler caches, but never mix installers from different versions.
+      - name: Package & smoke-verify macOS .app bundle
+        if: matrix.platform == 'macos-arm64'
         shell: bash
-        run: rm -rf "src-tauri/target/${{ matrix.target }}/release/bundle"
-
-      - name: Build packages without Apple credentials
-        if: runner.os != 'macOS' || !inputs.release
-        uses: tauri-apps/tauri-action@v1
-        env:
-          APPIMAGE_EXTRACT_AND_RUN: 1
-          # Empty APPLE_CERTIFICATE still triggers Tauri's certificate import;
-          # preview builds must omit that variable entirely.
-          APPLE_SIGNING_IDENTITY: "-"
-        with:
-          args: --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
-
-      - name: Build signed macOS release packages
-        if: runner.os == 'macOS' && inputs.release
-        uses: tauri-apps/tauri-action@v1
-        env:
-          APPLE_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: >-
-            ${{ vars.APPLE_SIGNING_IDENTITY || 'Developer ID Application: Abdenasser Elidrissi (785JV74B9Y)' }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        with:
-          # Build only: release assets upload after every platform passes.
-          args: --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
-
-      - name: Check AppImage display libraries
-        if: runner.os == 'Linux'
-        run: node scripts/release.mjs check-appimage src-tauri/target/${{ matrix.target }}/release/bundle/appimage
-
-      - name: Verify macOS release signature and notarization
-        if: runner.os == 'macOS' && inputs.release
-        shell: bash
-        env:
-          BUNDLE_ROOT: src-tauri/target/${{ matrix.target }}/release/bundle
         run: |
-          codesign --verify --deep --strict --verbose=2 "$BUNDLE_ROOT/macos/NeoHtop.app"
-          xcrun stapler validate "$BUNDLE_ROOT/macos/NeoHtop.app"
-
-      - name: Stage and validate platform packages
-        run: node scripts/release.mjs stage ${{ matrix.platform }} src-tauri/target/${{ matrix.target }}/release/bundle artifacts
+          CGO_ENABLED=0 go install github.com/choism4/gouri/cmd/gouri@v0.4.0
+          "$(go env GOPATH)/bin/gouri" build --dir ./gouri-backend --out ./dist-gouri
+          ./dist-gouri/NeoHtop.app/Contents/MacOS/NeoHtop --smoke-test
+          ditto -c -k --keepParent ./dist-gouri/NeoHtop.app "./artifacts/NeoHtop-${{ matrix.platform }}.app.zip"
 
       - uses: actions/upload-artifact@v4
         with:

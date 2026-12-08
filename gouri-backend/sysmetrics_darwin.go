@@ -18,16 +18,81 @@ import (
 )
 
 const (
-	hostVMInfo64          = 4
-	hostVMInfo64Count     = 40
-	processorCPULoadInfo  = 2
-	cpuStateMax           = 4
-	afLink                = 18
-	mntNowait             = 2
-	mntReadOnly           = 0x00000001
-	mntLocal              = 0x00001000
-	mntDontBrowse         = 0x00100000
+	hostVMInfo64         = 4
+	hostVMInfo64Count    = 40
+	processorCPULoadInfo = 2
+	cpuStateMax          = 4
+	afLink               = 18
+	mntNowait            = 2
+	mntReadOnly          = 0x00000001
+	mntDontBrowse        = 0x00100000
 )
+
+// Typed C ABI structs verified against macOS SDK (<mach/vm_statistics.h>, <sys/sysctl.h>, <ifaddrs.h>, <net/if.h>).
+type darwinVMStatistics64 struct {
+	FreeCount            uint32
+	ActiveCount          uint32
+	InactiveCount        uint32
+	WireCount            uint32
+	ZeroFillCount        uint64
+	Reactivations        uint64
+	Pageins              uint64
+	Pageouts             uint64
+	Faults               uint64
+	CowFaults            uint64
+	Lookups              uint64
+	Hits                 uint64
+	Pagesizes            uint64
+	Purges               uint64
+	PurgeableCount       uint32
+	SpeculativeCount     uint32
+	Decompressions       uint64
+	Compressions         uint64
+	Swapins              uint64
+	Swapouts             uint64
+	CompressorPageCount  uint32
+	ThrottledCount       uint32
+	ExternalPageCount    uint32
+	InternalPageCount    uint32
+	TotalUncompressedPgs uint64
+}
+
+type darwinXswUsage struct {
+	Total     uint64
+	Avail     uint64
+	Used      uint64
+	Pagesize  int32
+	Encrypted bool
+	_         [3]byte
+}
+
+type darwinLoadAvg struct {
+	LdAvg  [3]uint32
+	_      uint32
+	FScale int64
+}
+
+type darwinIfAddrs struct {
+	Next      *darwinIfAddrs
+	Name      *byte
+	Flags     uint32
+	_         uint32
+	Addr      *darwinSockAddr
+	Netmask   unsafe.Pointer
+	DstAddr   unsafe.Pointer
+	Data      *darwinIfData
+}
+
+type darwinSockAddr struct {
+	Len    byte
+	Family byte
+}
+
+type darwinIfData struct {
+	_      [40]byte
+	IBytes uint32
+	OBytes uint32
+}
 
 var (
 	sysLibOnce         sync.Once
@@ -36,8 +101,8 @@ var (
 	fnHostStatistics64 func(host uint32, flavor int32, info unsafe.Pointer, count *uint32) int32
 	fnHostProcInfo     func(host uint32, flavor int32, outProcCount *uint32, outInfo *unsafe.Pointer, outInfoCnt *uint32) int32
 	fnVMDeallocate     func(targetTask uint32, address unsafe.Pointer, size uintptr) int32
-	fnGetIfAddrs       func(ifap *unsafe.Pointer) int32
-	fnFreeIfAddrs      func(ifa unsafe.Pointer)
+	fnGetIfAddrs       func(ifap **darwinIfAddrs) int32
+	fnFreeIfAddrs      func(ifa *darwinIfAddrs)
 	fnSysctlByName     func(name *byte, oldp unsafe.Pointer, oldlenp *uintptr, newp unsafe.Pointer, newlen uintptr) int32
 )
 
@@ -163,7 +228,6 @@ func (m *SystemMonitor) readCPUUsageLocked() []float32 {
 		return make([]float32, n)
 	}
 	if len(m.prevCPUTicks) != len(curr) {
-		// Take a short delta sample on first read so initial frame shows live CPU usage.
 		m.prevCPUTicks = curr
 		time.Sleep(50 * time.Millisecond)
 		curr = readCPUTicks()
@@ -203,24 +267,21 @@ func readMemoryStats() (total, used, free, cached, unallocated uint64) {
 	if fnMachHostSelf == nil || fnHostStatistics64 == nil {
 		return total, 0, total, 0, total
 	}
-	var buf [160]byte
+	var vm darwinVMStatistics64
 	count := uint32(hostVMInfo64Count)
-	kr := fnHostStatistics64(fnMachHostSelf(), hostVMInfo64, unsafe.Pointer(&buf[0]), &count)
+	kr := fnHostStatistics64(fnMachHostSelf(), hostVMInfo64, unsafe.Pointer(&vm), &count)
 	if kr != 0 {
 		return total, 0, total, 0, total
 	}
-	freePages := uint64(binary.LittleEndian.Uint32(buf[0:4]))
-	activePages := uint64(binary.LittleEndian.Uint32(buf[4:8]))
-	inactivePages := uint64(binary.LittleEndian.Uint32(buf[8:12]))
-	wirePages := uint64(binary.LittleEndian.Uint32(buf[12:16]))
-	purgeablePages := uint64(binary.LittleEndian.Uint32(buf[88:92]))
-	speculativePages := uint64(binary.LittleEndian.Uint32(buf[92:96]))
-	compressorPages := uint64(binary.LittleEndian.Uint32(buf[128:132]))
-	externalPages := uint64(binary.LittleEndian.Uint32(buf[136:140]))
-	internalPages := uint64(binary.LittleEndian.Uint32(buf[140:144]))
+	freePages := uint64(vm.FreeCount)
+	activePages := uint64(vm.ActiveCount)
+	wirePages := uint64(vm.WireCount)
+	purgeablePages := uint64(vm.PurgeableCount)
+	speculativePages := uint64(vm.SpeculativeCount)
+	compressorPages := uint64(vm.CompressorPageCount)
+	externalPages := uint64(vm.ExternalPageCount)
+	internalPages := uint64(vm.InternalPageCount)
 
-	// macOS Activity Monitor / sysinfo style memory accounting:
-	// app memory = internal - purgeable; used = app + wired + compressed.
 	var appPages uint64
 	if internalPages > purgeablePages {
 		appPages = internalPages - purgeablePages
@@ -241,33 +302,33 @@ func readMemoryStats() (total, used, free, cached, unallocated uint64) {
 	} else {
 		unallocated = freePages * pageSize
 	}
-	_ = inactivePages
 	return total, used, free, cached, unallocated
 }
 
 func readSwapUsage() (total, used uint64) {
 	raw, err := sysctlRaw("vm.swapusage")
-	if err != nil || len(raw) < 24 {
+	if err != nil || len(raw) < int(unsafe.Sizeof(darwinXswUsage{})) {
 		return 0, 0
 	}
-	total = binary.LittleEndian.Uint64(raw[0:8])
-	used = binary.LittleEndian.Uint64(raw[16:24])
-	return total, used
+	sw := (*darwinXswUsage)(unsafe.Pointer(&raw[0]))
+	return sw.Total, sw.Used
 }
 
 func readLoadAvg() [3]float64 {
 	raw, err := sysctlRaw("vm.loadavg")
-	if err != nil || len(raw) < 24 {
+	if err != nil || len(raw) < int(unsafe.Sizeof(darwinLoadAvg{})) {
 		return [3]float64{0, 0, 0}
 	}
-	l0 := float64(binary.LittleEndian.Uint32(raw[0:4]))
-	l1 := float64(binary.LittleEndian.Uint32(raw[4:8]))
-	l2 := float64(binary.LittleEndian.Uint32(raw[8:12]))
-	fscale := float64(binary.LittleEndian.Uint64(raw[16:24]))
+	la := (*darwinLoadAvg)(unsafe.Pointer(&raw[0]))
+	fscale := float64(la.FScale)
 	if fscale <= 0 {
 		fscale = 2048.0
 	}
-	return [3]float64{l0 / fscale, l1 / fscale, l2 / fscale}
+	return [3]float64{
+		float64(la.LdAvg[0]) / fscale,
+		float64(la.LdAvg[1]) / fscale,
+		float64(la.LdAvg[2]) / fscale,
+	}
 }
 
 func readUptime() uint64 {
@@ -385,13 +446,13 @@ func readVolumes() ([]VolumeDetails, uint64, uint64, uint64) {
 	return vols, rootTotal, rootUsed, rootFree
 }
 
-func readCStringPtr(ptr unsafe.Pointer) string {
+func readCStringPtr(ptr *byte) string {
 	if ptr == nil {
 		return ""
 	}
 	var out []byte
 	for i := uintptr(0); i < 256; i++ {
-		b := *(*byte)(unsafe.Add(ptr, i))
+		b := *(*byte)(unsafe.Add(unsafe.Pointer(ptr), i))
 		if b == 0 {
 			break
 		}
@@ -406,45 +467,36 @@ func (m *SystemMonitor) readNetworkCountersLocked() map[string]netCounters {
 	if fnGetIfAddrs == nil || fnFreeIfAddrs == nil {
 		return res
 	}
-	var head unsafe.Pointer
+	var head *darwinIfAddrs
 	if fnGetIfAddrs(&head) != 0 || head == nil {
 		return res
 	}
 	defer fnFreeIfAddrs(head)
 
-	for cur := head; cur != nil; {
-		next := *(*unsafe.Pointer)(unsafe.Add(cur, 0))
-		namePtr := *(*unsafe.Pointer)(unsafe.Add(cur, 8))
-		addrPtr := *(*unsafe.Pointer)(unsafe.Add(cur, 24))
-		dataPtr := *(*unsafe.Pointer)(unsafe.Add(cur, 48))
-
-		if addrPtr != nil && dataPtr != nil {
-			saFamily := *(*byte)(unsafe.Add(addrPtr, 1))
-			if saFamily == afLink {
-				name := readCStringPtr(namePtr)
-				if name != "" {
-					rx32 := *(*uint32)(unsafe.Add(dataPtr, 40))
-					tx32 := *(*uint32)(unsafe.Add(dataPtr, 44))
-					base := m.netWrapBase[name]
-					prev, hasPrev := m.netLastRaw32[name]
-					if hasPrev {
-						if rx32 < prev.rx {
-							base.rx += 1 << 32
-						}
-						if tx32 < prev.tx {
-							base.tx += 1 << 32
-						}
+	for cur := head; cur != nil; cur = cur.Next {
+		if cur.Addr != nil && cur.Data != nil && cur.Addr.Family == afLink {
+			name := readCStringPtr(cur.Name)
+			if name != "" {
+				rx32 := cur.Data.IBytes
+				tx32 := cur.Data.OBytes
+				base := m.netWrapBase[name]
+				prev, hasPrev := m.netLastRaw32[name]
+				if hasPrev {
+					if rx32 < prev.rx {
+						base.rx += 1 << 32
 					}
-					m.netWrapBase[name] = base
-					m.netLastRaw32[name] = struct{ rx, tx uint32 }{rx: rx32, tx: tx32}
-					res[name] = netCounters{
-						rx: base.rx + uint64(rx32),
-						tx: base.tx + uint64(tx32),
+					if tx32 < prev.tx {
+						base.tx += 1 << 32
 					}
+				}
+				m.netWrapBase[name] = base
+				m.netLastRaw32[name] = struct{ rx, tx uint32 }{rx: rx32, tx: tx32}
+				res[name] = netCounters{
+					rx: base.rx + uint64(rx32),
+					tx: base.tx + uint64(tx32),
 				}
 			}
 		}
-		cur = next
 	}
 	return res
 }
@@ -552,5 +604,3 @@ func (m *SystemMonitor) CollectStats() SystemStats {
 		DiskFreeBytes:  diskFree,
 	}
 }
-
-var _ = fmt.Sprintf

@@ -18,3 +18,14 @@ export async function writeText(text) {
 export async function readText() {
   return invoke('plugin:clipboard|readText', {});
 }
+
+/**
+ * Writes HTML (with optional plain-text fallback) to the system clipboard.
+ *
+ * @param {string} html
+ * @param {string} [altText]
+ * @returns {Promise<void>}
+ */
+export async function writeHtml(html, altText) {
+  return invoke('plugin:clipboard|writeHtml', { html, altText: altText ?? '' });
+}

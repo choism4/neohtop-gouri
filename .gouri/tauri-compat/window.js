@@ -128,6 +128,8 @@ export class Window {
     this._maximized = false;
     this._fullscreen = Boolean(options?.fullscreen ?? false);
     this._focused = true;
+    this._closeListeners = new Set();
+    this._closeDispatchUnlisten = null;
     windowRegistry.set(this.label, this);
   }
 
@@ -208,6 +210,18 @@ export class Window {
   }
 
   async close() {
+    if (this._closeListeners && this._closeListeners.size > 0) {
+      const prevented = await this._runCloseRequestedHandlers({
+        event: TauriEvent.WINDOW_CLOSE_REQUESTED,
+        windowLabel: this.label,
+        payload: null,
+      });
+      if (prevented) {
+        return;
+      }
+      await this.destroy();
+      return;
+    }
     this._visible = false;
     await tryWindowInvoke('plugin:window|close', { label: this.label });
   }
@@ -216,6 +230,27 @@ export class Window {
     this._visible = false;
     windowRegistry.delete(this.label);
     await tryWindowInvoke('plugin:window|destroy', { label: this.label });
+  }
+
+  async _runCloseRequestedHandlers(ev) {
+    if (ev?.payload && typeof ev.payload === 'object' && ev.payload.blocked === true) {
+      return true;
+    }
+    let prevented = false;
+    const closeEvent = {
+      ...ev,
+      preventDefault() {
+        prevented = true;
+      },
+      isPreventDefault() {
+        return prevented;
+      },
+    };
+    const handlers = [...this._closeListeners];
+    for (const fn of handlers) {
+      await fn(closeEvent);
+    }
+    return prevented;
   }
 
   async minimize() {
@@ -348,6 +383,18 @@ export class Window {
     await tryWindowInvoke('plugin:window|set_theme', { label: this.label, theme: theme ?? null });
   }
 
+  async setResizable(resizable) {
+    await tryWindowInvoke('plugin:window|set_resizable', { label: this.label, resizable: Boolean(resizable) });
+  }
+
+  async setAlwaysOnTop(alwaysOnTop) {
+    await tryWindowInvoke('plugin:window|set_always_on_top', { label: this.label, alwaysOnTop: Boolean(alwaysOnTop) });
+  }
+
+  async setDecorations(decorations) {
+    await tryWindowInvoke('plugin:window|set_decorations', { label: this.label, decorations: Boolean(decorations) });
+  }
+
   async startDragging() {
     await tryWindowInvoke('plugin:window|start_dragging', { label: this.label });
   }
@@ -361,18 +408,43 @@ export class Window {
   }
 
   async onCloseRequested(handler) {
-    return this.listen(TauriEvent.WINDOW_CLOSE_REQUESTED, (ev) => {
-      let prevented = false;
-      handler({
-        ...ev,
-        preventDefault() {
-          prevented = true;
-        },
-        isPreventDefault() {
-          return prevented;
-        },
+    if (typeof handler !== 'function') {
+      throw new TypeError('onCloseRequested(handler): handler must be a function');
+    }
+    const wasEmpty = this._closeListeners.size === 0;
+    this._closeListeners.add(handler);
+
+    if (wasEmpty) {
+      this._closeDispatchUnlisten = await this.listen(TauriEvent.WINDOW_CLOSE_REQUESTED, async (ev) => {
+        const prevented = await this._runCloseRequestedHandlers(ev);
+        if (!prevented) {
+          await this.destroy();
+        }
       });
-    });
+      await tryWindowInvoke('plugin:window|set_close_listener', {
+        label: this.label,
+        enabled: true,
+      });
+    }
+
+    let disposed = false;
+    return () => {
+      if (disposed) {
+        return;
+      }
+      disposed = true;
+      this._closeListeners.delete(handler);
+      if (this._closeListeners.size === 0) {
+        if (typeof this._closeDispatchUnlisten === 'function') {
+          this._closeDispatchUnlisten();
+          this._closeDispatchUnlisten = null;
+        }
+        void tryWindowInvoke('plugin:window|set_close_listener', {
+          label: this.label,
+          enabled: false,
+        });
+      }
+    };
   }
 
   async onFocusChanged(handler) {

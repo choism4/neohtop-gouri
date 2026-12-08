@@ -1,5 +1,3 @@
-//go:build darwin
-
 package main
 
 import (
@@ -7,18 +5,18 @@ import (
 	"sync"
 
 	"github.com/choism4/gouri/pkg/core"
-	"github.com/choism4/gouri/pkg/runtime/darwin"
+	"github.com/choism4/gouri/pkg/plugin"
 )
 
 type DesktopController struct {
 	mu        sync.Mutex
 	pane      string
-	app       *darwin.App
+	app       core.App
 	companion *CompanionManager
 	telemetry *TelemetryService
 }
 
-func NewDesktopController(app *darwin.App, companion *CompanionManager, telemetry *TelemetryService) *DesktopController {
+func NewDesktopController(app core.App, companion *CompanionManager, telemetry *TelemetryService) *DesktopController {
 	return &DesktopController{
 		app:       app,
 		companion: companion,
@@ -26,18 +24,42 @@ func NewDesktopController(app *darwin.App, companion *CompanionManager, telemetr
 	}
 }
 
+func appWindowController(app core.App) plugin.WindowController {
+	if app == nil {
+		return nil
+	}
+	ctrl, _ := app.(plugin.WindowController)
+	return ctrl
+}
+
+func appEmitTo(app core.App, label, event string, payload any) error {
+	if app == nil {
+		return nil
+	}
+	if ec, ok := app.(plugin.WindowEventController); ok {
+		return ec.EmitTo(label, event, payload)
+	}
+	return app.Emit(event, payload)
+}
+
 func (d *DesktopController) showAuxiliary(label string) error {
 	if d.companion != nil {
 		d.companion.Hide()
 	}
-	if d.app == nil || !d.app.WindowExists(label) {
+	ctrl := appWindowController(d.app)
+	if ctrl == nil || !ctrl.WindowExists(label) {
 		return errors.New("Window unavailable")
 	}
-	_ = d.app.UnminimizeWindow(label)
-	if err := d.app.ShowWindow(label); err != nil {
+	if sc, ok := d.app.(plugin.WindowStateController); ok {
+		_ = sc.UnminimizeWindow(label)
+	}
+	if err := ctrl.ShowWindow(label); err != nil {
 		return err
 	}
-	return d.app.FocusWindow(label)
+	if fc, ok := d.app.(plugin.WindowFocusController); ok {
+		return fc.FocusWindow(label)
+	}
+	return nil
 }
 
 func (d *DesktopController) OpenSettings(pane *string) error {
@@ -47,9 +69,7 @@ func (d *DesktopController) OpenSettings(pane *string) error {
 			d.mu.Lock()
 			d.pane = p
 			d.mu.Unlock()
-			if d.app != nil {
-				_ = d.app.EmitTo("settings", "settings-pane", p)
-			}
+			_ = appEmitTo(d.app, "settings", "settings-pane", p)
 		}
 	}
 	if d.telemetry != nil {
@@ -69,7 +89,7 @@ func (d *DesktopController) OpenAbout(check bool) error {
 		return err
 	}
 	if check && d.app != nil {
-		return d.app.EmitTo("about", "check-updates", nil)
+		return appEmitTo(d.app, "about", "check-updates", nil)
 	}
 	return nil
 }
@@ -142,7 +162,7 @@ func (d *DesktopController) HandleMenuEvent(id string) {
 	case "view-list", "view-tree":
 		if d.companion != nil {
 			if err := d.companion.OpenMain(); err == nil && d.app != nil {
-				_ = d.app.EmitTo("main", "app-command", id)
+				_ = appEmitTo(d.app, "main", "app-command", id)
 			}
 		}
 	}

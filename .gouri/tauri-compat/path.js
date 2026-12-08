@@ -85,6 +85,10 @@ export async function downloadDir() {
   return tryPathDir('plugin:path|download_dir', '/tmp');
 }
 
+export async function runtimeDir() {
+  return tryPathDir('plugin:path|runtime_dir', '/tmp');
+}
+
 function normalizePosix(rawPath) {
   const input = String(rawPath ?? '').replace(/\\/g, '/');
   if (input.length === 0) return '.';

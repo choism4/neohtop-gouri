@@ -53,12 +53,13 @@ export async function ask(messageText, options) {
  */
 export async function message(messageText, options) {
   try {
-    await invoke('plugin:dialog|message', normalizeMessageArgs(messageText, options));
+    const res = await invoke('plugin:dialog|message', normalizeMessageArgs(messageText, options));
+    return typeof res === 'string' ? res : 'Ok';
   } catch (err) {
     const win = getWindow();
     if (win && typeof win.alert === 'function') {
       win.alert(String(messageText ?? ''));
-      return;
+      return 'Ok';
     }
     throw err;
   }

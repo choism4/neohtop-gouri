@@ -79,6 +79,14 @@ export class Webview {
       // No-op fallback
     }
   }
+
+  async setZoom(scaleFactor) {
+    await invoke('plugin:webview|set_webview_zoom', {
+      label: this.label,
+      value: Number(scaleFactor),
+      scaleFactor: Number(scaleFactor),
+    });
+  }
 }
 
 export function getCurrentWebview() {

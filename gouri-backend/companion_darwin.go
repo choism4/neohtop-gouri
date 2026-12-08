@@ -3,31 +3,24 @@
 package main
 
 import (
-	"bytes"
-	"errors"
-	"image"
-	"image/color"
-	"image/png"
 	"sync"
-	"time"
 	"unsafe"
 
-	"github.com/choism4/gouri/pkg/runtime/darwin"
+	"github.com/choism4/gouri/pkg/plugin"
 	"github.com/choism4/gouri/pkg/runtime/darwin/objc"
 	pureobjc "github.com/ebitengine/purego/objc"
 )
 
-const nsVariableStatusItemLength = -1.0
+const (
+	nsVariableStatusItemLength = -1.0
+	nsEventTypeRightMouseDown  = uintptr(3)
+	nsEventTypeRightMouseUp    = uintptr(4)
+	nsEventMaskLeftMouseUp     = uintptr(1 << 2)
+	nsEventMaskRightMouseUp    = uintptr(1 << 4)
+	nsEventModifierFlagControl = uintptr(1 << 18)
+)
 
-type CompanionManager struct {
-	mu          sync.Mutex
-	app         *darwin.App
-	hub         *SamplingHub
-	telemetry   *TelemetryService
-	keepRunning bool
-	hiddenAt    time.Time
-	hasHidden   bool
-
+type companionTrayState struct {
 	statusItem  pureobjc.ID
 	trayTarget  pureobjc.ID
 	trayMenu    pureobjc.ID
@@ -40,36 +33,6 @@ var (
 	trayTargetMu     sync.RWMutex
 	trayTargetOwners = map[pureobjc.ID]*CompanionManager{}
 )
-
-func NewCompanionManager(app *darwin.App, hub *SamplingHub, telemetry *TelemetryService) *CompanionManager {
-	return &CompanionManager{
-		app:       app,
-		hub:       hub,
-		telemetry: telemetry,
-	}
-}
-
-// buildGhostTemplatePNG generates the exact 32x32 monochrome ghost silhouette
-// from src-tauri/src/companion.rs for macOS NSStatusBar template rendering.
-func buildGhostTemplatePNG() []byte {
-	img := image.NewNRGBA(image.Rect(0, 0, 32, 32))
-	for y := 0; y < 32; y++ {
-		for x := 0; x < 32; x++ {
-			dx := x - 16
-			dy := y - 13
-			head := dx*dx+dy*dy <= 100 && y <= 14
-			body := x >= 6 && x < 26 && y >= 13 && y < 26
-			hem := x >= 6 && x < 26 && y >= 26 && y < 29 && ((x-6)/4)%2 == 0
-			eye := ((x >= 10 && x < 13) || (x >= 19 && x < 22)) && y >= 12 && y < 17
-			if (head || body || hem) && !eye {
-				img.SetNRGBA(x, y, color.NRGBA{R: 0, G: 0, B: 0, A: 255})
-			}
-		}
-	}
-	var buf bytes.Buffer
-	_ = png.Encode(&buf, img)
-	return buf.Bytes()
-}
 
 func ensureTrayTargetClass() pureobjc.Class {
 	trayTargetOnce.Do(func() {
@@ -86,9 +49,13 @@ func ensureTrayTargetClass() pureobjc.Class {
 						trayTargetMu.RLock()
 						mgr := trayTargetOwners[self]
 						trayTargetMu.RUnlock()
-						if mgr != nil {
-							go mgr.handleTrayLeftClick()
+						if mgr == nil {
+							return
 						}
+						if mgr.handleTrayRightClickOnMain() {
+							return
+						}
+						go mgr.handleTrayLeftClick()
 					},
 				},
 				{
@@ -133,23 +100,98 @@ func ensureTrayTargetClass() pureobjc.Class {
 	return trayTargetClass
 }
 
-func (c *CompanionManager) handleTrayLeftClick() {
-	if c.app == nil {
-		return
+func buildDarwinTrayMenu(target pureobjc.ID) pureobjc.ID {
+	menuCls := pureobjc.ID(objc.Class("NSMenu"))
+	itemCls := pureobjc.ID(objc.Class("NSMenuItem"))
+	if menuCls == 0 || itemCls == 0 {
+		return 0
 	}
-	if c.app.WindowIsVisible("overview") {
-		c.Hide()
-		return
+	menu := menuCls.Send(objc.Sel("alloc")).Send(objc.Sel("initWithTitle:"), objc.NSString("NeoHtop"))
+	if menu == 0 {
+		return 0
 	}
-	c.mu.Lock()
-	recent := c.hasHidden && time.Since(c.hiddenAt) < 200*time.Millisecond
-	c.mu.Unlock()
-	if !recent {
-		_ = c.Show()
+
+	entries := []struct {
+		title string
+		sel   string
+	}{
+		{"Show overview", "onMenuOverview:"},
+		{"Open NeoHtop", "onMenuOpenMain:"},
+		{"Quit NeoHtop", "onMenuQuit:"},
 	}
+	initItemSel := objc.Sel("initWithTitle:action:keyEquivalent:")
+	setTargetSel := objc.Sel("setTarget:")
+	addItemSel := objc.Sel("addItem:")
+	allocSel := objc.Sel("alloc")
+
+	for i, e := range entries {
+		if i == 2 {
+			if sep := itemCls.Send(objc.Sel("separatorItem")); sep != 0 {
+				menu.Send(addItemSel, sep)
+			}
+		}
+		nsItem := itemCls.Send(allocSel).Send(
+			initItemSel,
+			objc.NSString(e.title),
+			objc.Sel(e.sel),
+			objc.NSString(""),
+		)
+		if nsItem != 0 {
+			if target != 0 {
+				nsItem.Send(setTargetSel, target)
+			}
+			menu.Send(addItemSel, nsItem)
+			objc.Release(nsItem)
+		}
+	}
+	return menu
 }
 
-func (c *CompanionManager) Configure(enabled bool, keepRunning bool) error {
+func (c *CompanionManager) handleTrayRightClickOnMain() bool {
+	c.mu.Lock()
+	item := c.tray.statusItem
+	menu := c.tray.trayMenu
+	c.mu.Unlock()
+	if item == 0 || menu == 0 {
+		return false
+	}
+	nsAppCls := objc.Class("NSApplication")
+	if nsAppCls == 0 {
+		return false
+	}
+	nsApp := pureobjc.ID(nsAppCls).Send(objc.Sel("sharedApplication"))
+	if nsApp == 0 {
+		return false
+	}
+	ev := nsApp.Send(objc.Sel("currentEvent"))
+	if ev == 0 {
+		return false
+	}
+	evType := objc.SendUintptr(ev, objc.Sel("type"))
+	modFlags := objc.SendUintptr(ev, objc.Sel("modifierFlags"))
+	isRight := evType == nsEventTypeRightMouseDown || evType == nsEventTypeRightMouseUp || (modFlags&nsEventModifierFlagControl) != 0
+	if !isRight {
+		return false
+	}
+
+	popSel := objc.Sel("popUpStatusItemMenu:")
+	if objc.RespondsToSelector(item, popSel) {
+		item.Send(popSel, menu)
+		return true
+	}
+	if btn := item.Send(objc.Sel("button")); btn != 0 {
+		bounds := objc.SendRect(btn, objc.Sel("bounds"))
+		menu.Send(
+			objc.Sel("popUpMenuPositioningItem:atLocation:inView:"),
+			pureobjc.ID(0),
+			objc.NSMakePoint(0, bounds.Size.Height+4),
+			btn,
+		)
+	}
+	return true
+}
+
+func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) error {
 	if c.app == nil {
 		c.mu.Lock()
 		c.keepRunning = enabled && keepRunning
@@ -157,13 +199,12 @@ func (c *CompanionManager) Configure(enabled bool, keepRunning bool) error {
 		return nil
 	}
 
-	var configErr error
 	objc.DispatchMainSync(func() {
 		objc.AutoreleasePool(func() {
 			c.mu.Lock()
 			defer c.mu.Unlock()
 
-			if enabled && c.statusItem == 0 {
+			if enabled && c.tray.statusItem == 0 {
 				sbCls := objc.Class("NSStatusBar")
 				if sbCls == 0 {
 					return
@@ -187,6 +228,8 @@ func (c *CompanionManager) Configure(enabled bool, keepRunning bool) error {
 					trayTargetMu.Unlock()
 				}
 
+				trayMenu := buildDarwinTrayMenu(target)
+
 				btn := item.Send(objc.Sel("button"))
 				if btn != 0 {
 					pngBytes := buildGhostTemplatePNG()
@@ -206,107 +249,107 @@ func (c *CompanionManager) Configure(enabled bool, keepRunning bool) error {
 					if target != 0 {
 						btn.Send(objc.Sel("setTarget:"), target)
 						btn.Send(objc.Sel("setAction:"), objc.Sel("onTrayClick:"))
+						btn.Send(objc.Sel("sendActionOn:"), nsEventMaskLeftMouseUp|nsEventMaskRightMouseUp)
 					}
 				}
 
-				c.statusItem = item
-				c.trayTarget = target
-				c.trayEnabled = true
-			} else if !enabled && c.statusItem != 0 {
+				c.tray.statusItem = item
+				c.tray.trayTarget = target
+				c.tray.trayMenu = trayMenu
+				c.tray.trayEnabled = true
+			} else if !enabled && c.tray.statusItem != 0 {
 				if sbCls := objc.Class("NSStatusBar"); sbCls != 0 {
 					sb := pureobjc.ID(sbCls).Send(objc.Sel("systemStatusBar"))
 					if sb != 0 {
-						sb.Send(objc.Sel("removeStatusItem:"), c.statusItem)
+						sb.Send(objc.Sel("removeStatusItem:"), c.tray.statusItem)
 					}
 				}
-				objc.Release(c.statusItem)
-				c.statusItem = 0
-				if c.trayTarget != 0 {
-					trayTargetMu.Lock()
-					delete(trayTargetOwners, c.trayTarget)
-					trayTargetMu.Unlock()
-					objc.Release(c.trayTarget)
-					c.trayTarget = 0
+				objc.Release(c.tray.statusItem)
+				c.tray.statusItem = 0
+				if c.tray.trayMenu != 0 {
+					objc.Release(c.tray.trayMenu)
+					c.tray.trayMenu = 0
 				}
-				c.trayEnabled = false
+				if c.tray.trayTarget != 0 {
+					trayTargetMu.Lock()
+					delete(trayTargetOwners, c.tray.trayTarget)
+					trayTargetMu.Unlock()
+					objc.Release(c.tray.trayTarget)
+					c.tray.trayTarget = 0
+				}
+				c.tray.trayEnabled = false
 			}
 			c.keepRunning = enabled && keepRunning
 		})
 	})
-	return configErr
+	return nil
 }
 
-func (c *CompanionManager) KeepRunning() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.keepRunning
-}
-
-func (c *CompanionManager) Hide() {
-	if c.app != nil {
-		_ = c.app.HideWindow("overview")
+func (c *CompanionManager) positionOverview() {
+	geom, ok := c.app.(plugin.WindowGeometryController)
+	if !ok {
+		return
 	}
-	c.mu.Lock()
-	c.hiddenAt = time.Now()
-	c.hasHidden = true
-	c.mu.Unlock()
-	if c.app != nil {
-		_ = c.app.EmitTo("overview", "companion-visibility", false)
-	}
-}
-
-func (c *CompanionManager) Show() error {
-	if c.app == nil {
-		return errors.New("Overview window unavailable")
-	}
-	if !c.app.WindowExists("overview") {
-		return errors.New("Overview window unavailable")
-	}
-	if err := c.app.ShowWindow("overview"); err != nil {
-		return err
-	}
-	_ = c.app.FocusWindow("overview")
-	if c.telemetry != nil {
-		c.telemetry.Track("companion_open", nil)
-	}
-	return c.app.EmitTo("overview", "companion-visibility", true)
-}
-
-func (c *CompanionManager) OpenMain() error {
-	c.Hide()
-	if c.app == nil || !c.app.WindowExists("main") {
-		return errors.New("Main window unavailable")
-	}
-	_ = c.app.UnminimizeWindow("main")
-	if err := c.app.ShowWindow("main"); err != nil {
-		return err
-	}
-	return c.app.FocusWindow("main")
-}
-
-func (c *CompanionManager) OpenMainWithProcess(target *ProcessTarget) error {
-	if target != nil {
-		frame := c.hub.LatestFrame()
-		if frame == nil {
-			return errors.New("No process readings yet")
+	panelW, panelH := 400, 600
+	if mc, ok := c.app.(plugin.WindowMetricsController); ok {
+		if w, h, err := mc.WindowOuterSize("overview"); err == nil && w > 0 && h > 0 {
+			panelW, panelH = w, h
 		}
-		found := false
-		for _, p := range frame.Processes {
-			if p.PID == target.PID && p.StartTime == target.StartTime {
-				found = true
-				break
+	}
+
+	var x, y int
+	var hasPos bool
+	objc.DispatchMainSync(func() {
+		objc.AutoreleasePool(func() {
+			c.mu.Lock()
+			item := c.tray.statusItem
+			c.mu.Unlock()
+
+			var anchor *rect2D
+			var screen pureobjc.ID
+
+			if item != 0 {
+				if btn := item.Send(objc.Sel("button")); btn != 0 {
+					btnWin := btn.Send(objc.Sel("window"))
+					if btnWin != 0 {
+						btnBounds := objc.SendRect(btn, objc.Sel("bounds"))
+						winRect := pureobjc.Send[objc.NSRect](btn, objc.Sel("convertRect:toView:"), btnBounds, pureobjc.ID(0))
+						scrRect := objc.SendRectWithRect(btnWin, objc.Sel("convertRectToScreen:"), winRect)
+						if scrRect.Size.Width > 0 {
+							anchor = &rect2D{
+								X: scrRect.Origin.X,
+								Y: scrRect.Origin.Y,
+								W: scrRect.Size.Width,
+								H: scrRect.Size.Height,
+							}
+						}
+						screen = btnWin.Send(objc.Sel("screen"))
+					}
+				}
 			}
-		}
-		if !found {
-			return errors.New("This process is no longer available")
-		}
-		if err := c.OpenMain(); err != nil {
-			return err
-		}
-		if c.app != nil {
-			return c.app.EmitTo("main", "open-process", *target)
-		}
-		return nil
+
+			if screen == 0 {
+				if scrCls := objc.Class("NSScreen"); scrCls != 0 {
+					screen = pureobjc.ID(scrCls).Send(objc.Sel("mainScreen"))
+				}
+			}
+			if screen == 0 {
+				return
+			}
+			scrFrame := objc.SendRect(screen, objc.Sel("frame"))
+			visFrame := objc.SendRect(screen, objc.Sel("visibleFrame"))
+			x, y = ComputeOverviewOrigin(
+				rect2D{scrFrame.Origin.X, scrFrame.Origin.Y, scrFrame.Size.Width, scrFrame.Size.Height},
+				rect2D{visFrame.Origin.X, visFrame.Origin.Y, visFrame.Size.Width, visFrame.Size.Height},
+				panelW,
+				panelH,
+				anchor,
+			)
+			hasPos = true
+		})
+	})
+
+	if hasPos {
+		_ = geom.SetWindowPosition("overview", x, y)
 	}
-	return c.OpenMain()
 }

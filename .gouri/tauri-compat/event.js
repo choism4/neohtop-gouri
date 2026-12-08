@@ -111,8 +111,10 @@ export async function once(event, handler, options) {
 }
 
 /**
- * Emits an event via `window.__GOURI_INTERNALS__.emit` when present, or
- * dispatches `CustomEvent("gouri://" + event, { detail: payload })` on `window`.
+ * Broadcasts an event to all windows via Go IPC (`plugin:event|emit`), or
+ * `window.__GOURI_INTERNALS__.emit` when present. Falls back to local
+ * `CustomEvent("gouri://" + event, { detail: payload })` dispatch only when
+ * running outside a WebView/test harness without `__GOURI_INTERNALS__`.
  *
  * @param {string} event
  * @param {unknown} [payload]
@@ -128,13 +130,21 @@ export async function emit(event, payload) {
     return;
   }
 
+  if (typeof internals?.invoke === 'function') {
+    await internals.invoke('plugin:event|emit', {
+      event,
+      payload: payload === undefined ? null : payload,
+    });
+    return;
+  }
+
   if (typeof win?.dispatchEvent === 'function') {
     win.dispatchEvent(createCustomEvent(channel, payload));
     return;
   }
 
   throw new Error(
-    'Gouri event bridge unavailable: neither window.__GOURI_INTERNALS__.emit nor window.dispatchEvent is available'
+    'Gouri event bridge unavailable: neither window.__GOURI_INTERNALS__.emit, window.__GOURI_INTERNALS__.invoke, nor window.dispatchEvent is available'
   );
 }
 
@@ -148,21 +158,10 @@ function extractTargetLabel(target) {
   return undefined;
 }
 
-function getCurrentWindowLabel(win) {
-  if (win?.__GOURI_WINDOW_LABEL__) {
-    return String(win.__GOURI_WINDOW_LABEL__);
-  }
-  if (win?.__GOURI_INTERNALS__?.windowLabel) {
-    return String(win.__GOURI_INTERNALS__.windowLabel);
-  }
-  return 'main';
-}
-
 /**
- * Emits an event to a specific target window/label, delegating to
- * `window.__GOURI_INTERNALS__.emitTo` or `plugin:window|emit_to` via
- * `window.__GOURI_INTERNALS__.invoke`, falling back cleanly to local
- * `CustomEvent` when targeting the current window or without a backend.
+ * Emits an event to a specific target window/label via Go IPC (`plugin:event|emit_to`),
+ * delegating to `window.__GOURI_INTERNALS__.emitTo` or `window.__GOURI_INTERNALS__.invoke`.
+ * Falls back to local `CustomEvent` dispatch only when `__GOURI_INTERNALS__` is absent.
  *
  * @param {string | Record<string, unknown>} target
  * @param {string} event
@@ -181,20 +180,14 @@ export async function emitTo(target, event, payload) {
 
   const targetLabel = extractTargetLabel(target);
   if (typeof internals?.invoke === 'function') {
-    try {
-      await internals.invoke('plugin:window|emit_to', {
-        label: targetLabel ?? (typeof target === 'string' ? target : ''),
-        target,
-        event,
-        payload,
-      });
-      return;
-    } catch {
-      const current = getCurrentWindowLabel(win);
-      if (targetLabel && targetLabel !== current && typeof win?.dispatchEvent !== 'function') {
-        return;
-      }
-    }
+    const resolvedLabel = targetLabel ?? (typeof target === 'string' ? target : '');
+    await internals.invoke('plugin:event|emit_to', {
+      label: resolvedLabel,
+      target: resolvedLabel,
+      event,
+      payload: payload === undefined ? null : payload,
+    });
+    return;
   }
 
   await emit(event, payload);

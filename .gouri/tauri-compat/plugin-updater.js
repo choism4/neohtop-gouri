@@ -15,40 +15,28 @@ export class Update {
   }
 
   async download(onEvent, options) {
-    try {
-      await invoke('plugin:updater|download', {
-        rid: this._rid,
-        ...(options ?? {}),
-      });
-      if (typeof onEvent === 'function') {
-        onEvent({ event: 'Started', data: { contentLength: 0 } });
-        onEvent({ event: 'Finished' });
-      }
-    } catch {
-      // Graceful no-op when updater plugin isn't registered
+    await invoke('plugin:updater|download', {
+      rid: this._rid,
+      ...(options ?? {}),
+    });
+    if (typeof onEvent === 'function') {
+      onEvent({ event: 'Started', data: { contentLength: 0 } });
+      onEvent({ event: 'Finished' });
     }
   }
 
   async install() {
-    try {
-      await invoke('plugin:updater|install', { rid: this._rid });
-    } catch {
-      // Graceful no-op when updater plugin isn't registered
-    }
+    await invoke('plugin:updater|install', { rid: this._rid });
   }
 
   async downloadAndInstall(onEvent, options) {
-    try {
-      await invoke('plugin:updater|download_and_install', {
-        rid: this._rid,
-        ...(options ?? {}),
-      });
-      if (typeof onEvent === 'function') {
-        onEvent({ event: 'Started', data: { contentLength: 0 } });
-        onEvent({ event: 'Finished' });
-      }
-    } catch {
-      // Graceful no-op when updater plugin isn't registered
+    await invoke('plugin:updater|download_and_install', {
+      rid: this._rid,
+      ...(options ?? {}),
+    });
+    if (typeof onEvent === 'function') {
+      onEvent({ event: 'Started', data: { contentLength: 0 } });
+      onEvent({ event: 'Finished' });
     }
   }
 

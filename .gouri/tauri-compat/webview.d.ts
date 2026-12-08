@@ -55,6 +55,7 @@ export declare class Webview {
   setSize(size: SizeInput): Promise<void>;
   close(): Promise<void>;
   clearAllBrowsingData(): Promise<void>;
+  setZoom(scaleFactor: number): Promise<void>;
 }
 
 export function getCurrentWebview(): Webview;

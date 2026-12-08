@@ -1,4 +1,5 @@
 import { invoke } from './core.js';
+import { listen } from './event.js';
 
 /**
  * Checks whether notification permission is granted.
@@ -39,4 +40,23 @@ export async function requestPermission() {
 export async function sendNotification(options) {
   const payload = typeof options === 'string' ? { title: options } : { ...(options ?? {}) };
   await invoke('plugin:notification|notify', payload);
+}
+
+/**
+ * Listens for notification action events (e.g., user tap/click).
+ *
+ * @param {(event: { actionId: string, notification?: { id?: number, title?: string, body?: string } }) => void} cb
+ * @returns {Promise<{ unregister: () => Promise<void> }>}
+ */
+export async function onAction(cb) {
+  const unlisten = await listen('plugin:notification|action', (ev) => {
+    if (typeof cb === 'function' && ev?.payload) {
+      cb(ev.payload);
+    }
+  });
+  return {
+    async unregister() {
+      unlisten();
+    },
+  };
 }

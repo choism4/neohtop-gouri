@@ -22,6 +22,10 @@ var telemetryEventsBytes []byte
 
 const appVersion = "1.3.0"
 
+// analyticsEndpoint is optionally embedded at build time via:
+// -ldflags "-X main.analyticsEndpoint=https://..."
+var analyticsEndpoint string
+
 type TelemetryService struct {
 	mu        sync.Mutex
 	configDir string
@@ -50,11 +54,15 @@ func validateAnalyticsEndpoint(raw string) string {
 }
 
 func NewTelemetryService(configDir string) *TelemetryService {
+	return newTelemetryServiceWithEndpoint(configDir, analyticsEndpoint)
+}
+
+func newTelemetryServiceWithEndpoint(configDir, rawEndpoint string) *TelemetryService {
 	spec := map[string][]string{}
 	_ = json.Unmarshal(telemetryEventsBytes, &spec)
 	return &TelemetryService{
 		configDir: configDir,
-		endpoint:  validateAnalyticsEndpoint(os.Getenv("NEOHTOP_ANALYTICS_ENDPOINT")),
+		endpoint:  validateAnalyticsEndpoint(rawEndpoint),
 		spec:      spec,
 		last:      make(map[string]time.Time),
 	}

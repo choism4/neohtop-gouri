@@ -36,12 +36,14 @@ export function getGouriInternals() {
  * @param {Record<string, unknown>} [_options]
  * @returns {Promise<T>}
  */
-export async function invoke(cmd, args = {}, _options) {
+export async function invoke(cmd, args = {}, options) {
   if (typeof cmd !== 'string' || cmd.length === 0) {
     throw new TypeError('invoke: cmd must be a non-empty string');
   }
   const internals = getGouriInternals();
-  return internals.invoke(cmd, args ?? {});
+  const payload =
+    args instanceof ArrayBuffer || ArrayBuffer.isView(args) ? args : (args ?? {});
+  return options !== undefined ? internals.invoke(cmd, payload, options) : internals.invoke(cmd, payload);
 }
 
 /**

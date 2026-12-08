@@ -17,6 +17,11 @@
       "import": "./core.js",
       "default": "./core.js"
     },
+    "./dpi": {
+      "types": "./dpi.d.ts",
+      "import": "./dpi.js",
+      "default": "./dpi.js"
+    },
     "./event": {
       "types": "./event.d.ts",
       "import": "./event.js",
@@ -72,6 +77,11 @@
       "import": "./plugin-shell.js",
       "default": "./plugin-shell.js"
     },
+    "./plugin-opener": {
+      "types": "./plugin-opener.d.ts",
+      "import": "./plugin-opener.js",
+      "default": "./plugin-opener.js"
+    },
     "./plugin-process": {
       "types": "./plugin-process.d.ts",
       "import": "./plugin-process.js",
@@ -91,11 +101,52 @@
       "types": "./plugin-os.d.ts",
       "import": "./plugin-os.js",
       "default": "./plugin-os.js"
+    },
+    "./tray": {
+      "types": "./tray.d.ts",
+      "import": "./tray.js",
+      "default": "./tray.js"
+    },
+    "./menu": {
+      "types": "./menu.d.ts",
+      "import": "./menu.js",
+      "default": "./menu.js"
+    },
+    "./plugin-global-shortcut": {
+      "types": "./plugin-global-shortcut.d.ts",
+      "import": "./plugin-global-shortcut.js",
+      "default": "./plugin-global-shortcut.js"
+    },
+    "./plugin-autostart": {
+      "types": "./plugin-autostart.d.ts",
+      "import": "./plugin-autostart.js",
+      "default": "./plugin-autostart.js"
+    },
+    "./plugin-window-state": {
+      "types": "./plugin-window-state.d.ts",
+      "import": "./plugin-window-state.js",
+      "default": "./plugin-window-state.js"
+    },
+    "./plugin-deep-link": {
+      "types": "./plugin-deep-link.d.ts",
+      "import": "./plugin-deep-link.js",
+      "default": "./plugin-deep-link.js"
+    },
+    "./plugin-sql": {
+      "types": "./plugin-sql.d.ts",
+      "import": "./plugin-sql.js",
+      "default": "./plugin-sql.js"
+    },
+    "./plugin-log": {
+      "types": "./plugin-log.d.ts",
+      "import": "./plugin-log.js",
+      "default": "./plugin-log.js"
     }
   },
   "typesVersions": {
     "*": {
       "core": ["./core.d.ts"],
+      "dpi": ["./dpi.d.ts"],
       "event": ["./event.d.ts"],
       "window": ["./window.d.ts"],
       "webviewWindow": ["./webviewWindow.d.ts"],
@@ -107,10 +158,19 @@
       "plugin-clipboard": ["./plugin-clipboard.d.ts"],
       "plugin-clipboard-manager": ["./plugin-clipboard.d.ts"],
       "plugin-shell": ["./plugin-shell.d.ts"],
+      "plugin-opener": ["./plugin-opener.d.ts"],
       "plugin-process": ["./plugin-process.d.ts"],
       "plugin-updater": ["./plugin-updater.d.ts"],
       "plugin-notification": ["./plugin-notification.d.ts"],
-      "plugin-os": ["./plugin-os.d.ts"]
+      "plugin-os": ["./plugin-os.d.ts"],
+      "tray": ["./tray.d.ts"],
+      "menu": ["./menu.d.ts"],
+      "plugin-global-shortcut": ["./plugin-global-shortcut.d.ts"],
+      "plugin-autostart": ["./plugin-autostart.d.ts"],
+      "plugin-window-state": ["./plugin-window-state.d.ts"],
+      "plugin-deep-link": ["./plugin-deep-link.d.ts"],
+      "plugin-sql": ["./plugin-sql.d.ts"],
+      "plugin-log": ["./plugin-log.d.ts"]
     }
   },
   "scripts": {

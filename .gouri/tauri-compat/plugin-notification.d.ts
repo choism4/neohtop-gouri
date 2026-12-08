@@ -9,6 +9,17 @@ export interface NotificationOptions {
   icon?: string;
 }
 
+export interface PluginListener {
+  unregister(): Promise<void>;
+}
+
+export interface ActionPerformedEvent {
+  actionId: string;
+  inputValue?: string;
+  notification?: NotificationOptions;
+}
+
 export function isPermissionGranted(): Promise<boolean>;
 export function requestPermission(): Promise<PermissionState>;
 export function sendNotification(options: string | NotificationOptions): Promise<void>;
+export function onAction(cb: (event: ActionPerformedEvent) => void): Promise<PluginListener>;

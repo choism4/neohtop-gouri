@@ -9,10 +9,14 @@
   "bundle": {
     "icon": [
       "../src-tauri/icons/icon.icns",
+      "../src-tauri/icons/icon.ico",
       "../src-tauri/icons/128x128@2x.png",
       "../src-tauri/icons/128x128.png",
       "../src-tauri/icons/32x32.png"
-    ]
+    ],
+    "macOS": {
+      "hardenedRuntime": true
+    }
   },
   "app": {
     "windows": [
@@ -28,7 +32,9 @@
         "visible": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "transparent": true
+        "transparent": true,
+        "theme": "Dark",
+        "vibrancy": "hudWindow"
       },
       {
         "label": "overview",
@@ -38,7 +44,11 @@
         "height": 600,
         "resizable": false,
         "visible": false,
-        "transparent": true
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false
       },
       {
         "label": "settings",
@@ -49,7 +59,10 @@
         "minWidth": 580,
         "minHeight": 560,
         "resizable": true,
-        "visible": false
+        "visible": false,
+        "maximizable": false,
+        "minimizable": false,
+        "center": true
       },
       {
         "label": "about",
@@ -58,7 +71,10 @@
         "width": 520,
         "height": 400,
         "resizable": false,
-        "visible": false
+        "visible": false,
+        "maximizable": false,
+        "minimizable": false,
+        "center": true
       }
     ],
     "security": {

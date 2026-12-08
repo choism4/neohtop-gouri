@@ -115,6 +115,9 @@ export declare class Window {
   innerSize(): Promise<PhysicalSize>;
   scaleFactor(): Promise<number>;
   setTheme(theme?: Theme | null): Promise<void>;
+  setResizable(resizable: boolean): Promise<void>;
+  setAlwaysOnTop(alwaysOnTop: boolean): Promise<void>;
+  setDecorations(decorations: boolean): Promise<void>;
   startDragging(): Promise<void>;
   onMoved(handler: EventCallback<PhysicalPosition>): Promise<UnlistenFn>;
   onResized(handler: EventCallback<PhysicalSize>): Promise<UnlistenFn>;
