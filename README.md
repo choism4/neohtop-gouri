@@ -40,8 +40,8 @@ GOURI=1 npm run build && rm -rf gouri-backend/dist && cp -R build gouri-backend/
   GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./... && \
   GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build ./...)
 
-# 3. Package standalone macOS NeoHtop.app bundle (requires Gouri v0.4.0 CLI)
-go install github.com/choism4/gouri/cmd/gouri@v0.4.0
+# 3. Package standalone macOS NeoHtop.app bundle (requires Gouri v0.5.0 CLI)
+go install github.com/choism4/gouri/cmd/gouri@v0.5.0
 gouri build --dir ./gouri-backend --out ./dist-gouri
 
 # 4. Launch NeoHtop.app
