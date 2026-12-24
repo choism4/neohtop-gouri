@@ -133,7 +133,7 @@ jobs:
         if: matrix.platform == 'macos-arm64'
         shell: bash
         run: |
-          CGO_ENABLED=0 go install github.com/choism4/gouri/cmd/gouri@v0.4.0
+          CGO_ENABLED=0 go install github.com/choism4/gouri/cmd/gouri@v0.5.0
           "$(go env GOPATH)/bin/gouri" build --dir ./gouri-backend --out ./dist-gouri
           ./dist-gouri/NeoHtop.app/Contents/MacOS/NeoHtop --smoke-test
           ditto -c -k --keepParent ./dist-gouri/NeoHtop.app "./artifacts/NeoHtop-${{ matrix.platform }}.app.zip"

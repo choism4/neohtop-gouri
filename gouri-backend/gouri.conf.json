@@ -7,6 +7,10 @@
     "frontendDist": "../build"
   },
   "bundle": {
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../licenses": "licenses"
+    },
     "icon": [
       "../src-tauri/icons/icon.icns",
       "../src-tauri/icons/icon.ico",

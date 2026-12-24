@@ -411,7 +411,7 @@ func main() {
 
 	devMode := false
 	devOrigin := ""
-	if devURL := strings.TrimSpace(os.Getenv("GOURI_DEV_URL")); devURL != "" {
+	if devURL := strings.TrimSpace(os.Getenv("GOURI_DEV_URL")); devURL != "" && runtime.IsDevelopment() {
 		cfg.Build.DevURL = devURL
 		devMode = true
 		devOrigin = ipc.OriginFromURL(devURL)
@@ -616,7 +616,7 @@ func main() {
 			return true, nil
 		})
 		go func() {
-			deadline := time.Now().Add(8 * time.Second)
+			deadline := time.Now().Add(15 * time.Second)
 			evalReport := func(force bool) {
 				forceStr := "false"
 				if force {
@@ -628,12 +628,26 @@ func main() {
   const hasCPU = /CPU/i.test(text) && /%/.test(text);
   const hasMem = /Memory|RAM|GB|MiB|MB/i.test(text);
   const imgs = [...document.querySelectorAll('img')];
-  const brokenImages = imgs.filter(i => {
+  const brokenList = imgs.filter(i => {
     const st = getComputedStyle(i);
     return st.display !== 'none' && st.visibility !== 'hidden' && i.getClientRects().length > 0 && !(i.complete && i.naturalWidth > 0);
-  }).length;
+  });
+  const brokenImages = brokenList.length;
+  const summarizeSrc = (src) => {
+    if (!src) return '';
+    if (src.startsWith('data:')) {
+      const comma = src.indexOf(',');
+      return comma === -1 ? src.slice(0, 40) : src.slice(0, comma) + ' (len=' + (src.length - comma - 1) + ')';
+    }
+    try {
+      const u = new URL(src, location.href);
+      return u.protocol + '//' + u.host + u.pathname;
+    } catch {
+      return src.slice(0, 80);
+    }
+  };
   const s = window.__GOURI_CUJ_PROBE__ || { jsErrors: [], consoleErrors: [], consoleWarnings: [] };
-  if (`+forceStr+` || (rows >= 5 && hasCPU && hasMem)) {
+  if (`+forceStr+` || (rows >= 5 && hasCPU && hasMem && brokenImages === 0)) {
     window.__GOURI__.invoke('__e2e_report', {
       forced: `+forceStr+`,
       url: location.href,
@@ -643,6 +657,14 @@ func main() {
       hasMem: hasMem,
       imgCount: imgs.length,
       brokenImages: brokenImages,
+      brokenImageDetails: brokenList.slice(0, 10).map(i => ({
+        complete: i.complete,
+        naturalWidth: i.naturalWidth,
+        naturalHeight: i.naturalHeight,
+        width: i.width,
+        height: i.height,
+        src: summarizeSrc(i.getAttribute('src') || '')
+      })),
       uncaughtJsErrors: s.jsErrors.length,
       consoleErrors: s.consoleErrors.length,
       jsErrors: s.jsErrors,

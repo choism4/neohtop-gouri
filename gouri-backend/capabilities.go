@@ -15,13 +15,6 @@ import (
 // BuildIPCPolicy builds a fail-closed per-window IPCPolicy matching upstream
 // src-tauri/capabilities/{default,overview,settings}.json.
 func BuildIPCPolicy(allowE2EReport bool) *ipc.IPCPolicy {
-	localOrigins := []string{
-		"gouri://localhost",
-		"http://localhost:*",
-		"https://localhost:*",
-		"http://127.0.0.1:*",
-	}
-
 	mainAllowed := []string{
 		"plugin:event|*",
 		"plugin:app|version",
@@ -61,7 +54,7 @@ func BuildIPCPolicy(allowE2EReport bool) *ipc.IPCPolicy {
 			{
 				ID:                "default",
 				Windows:           []string{"main"},
-				AllowedOrigins:    localOrigins,
+				Local:             true,
 				AllowedCommands:   mainAllowed,
 				AllowGlobalBridge: true,
 				DeniedCommands: []string{
@@ -77,9 +70,9 @@ func BuildIPCPolicy(allowE2EReport bool) *ipc.IPCPolicy {
 				},
 			},
 			{
-				ID:             "overview",
-				Windows:        []string{"overview"},
-				AllowedOrigins: localOrigins,
+				ID:      "overview",
+				Windows: []string{"overview"},
+				Local:   true,
 				AllowedCommands: []string{
 					"plugin:event|*",
 					"plugin:window|*",
@@ -113,9 +106,9 @@ func BuildIPCPolicy(allowE2EReport bool) *ipc.IPCPolicy {
 				},
 			},
 			{
-				ID:             "settings",
-				Windows:        []string{"settings", "about"},
-				AllowedOrigins: localOrigins,
+				ID:      "settings",
+				Windows: []string{"settings", "about"},
+				Local:   true,
 				AllowedCommands: []string{
 					"plugin:event|*",
 					"plugin:app|version",
