@@ -1,6 +1,6 @@
 # NeoHtop — Rust Tauri v2 vs Pure Go Gouri (`CGO_ENABLED=0`) Benchmark
 
-Reproducible side-by-side measurements comparing upstream [`Abdenasser/neohtop`](https://github.com/Abdenasser/neohtop) (MIT License, Tauri v2.1 + SvelteKit) against a 100% Pure Go (`CGO_ENABLED=0`, zero stubs) Gouri backend rendering the exact unmodified upstream `src/` frontend.
+Reproducible side-by-side measurements comparing upstream [`Abdenasser/neohtop`](https://github.com/Abdenasser/neohtop) (commit `dab34f5`, MIT License, Tauri v2.1 + SvelteKit) against a 100% Pure Go (`CGO_ENABLED=0`, zero stubs) Gouri backend rendering the exact unmodified upstream `src/` frontend.
 
 The Rust column and the earlier Gouri column are carried over unchanged from the earlier unthrottled run and were not re-run for `v0.13.0`. The 20-worktree Rust figures are calculated from the measured single-worktree `target/` sizes (`20 × 2.54 GiB` debug; `20 × 3.88 GiB` debug + release).
 
