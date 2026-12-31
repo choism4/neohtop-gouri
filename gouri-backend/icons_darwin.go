@@ -18,7 +18,6 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/choism4/gouri/pkg/runtime/darwin/objc"
 	pureobjc "github.com/ebitengine/purego/objc"
 )
 
@@ -168,7 +167,7 @@ func (c *IconCache) ResolveBatch(executables []string) map[string]*string {
 		// Single batched AppKit render pass for bundles whose icons live only in Assets.car.
 		if len(appKitNeeded) > 0 {
 			if c.useMainQueue {
-				objc.DispatchMainSync(func() {
+				objcDispatchMainSync(func() {
 					for _, source := range appKitNeeded {
 						resolvedSources[source] = readNativeAppIconPNG(source)
 					}
@@ -307,7 +306,7 @@ var iconDrawMu sync.Mutex
 // readNativeAppIconPNG fetches the real macOS app bundle icon via NSWorkspace.sharedWorkspace.iconForFile:
 // and renders an exact 64x64 PNG data URL in 100% Pure Go (CGO_ENABLED=0) via purego.
 func readNativeAppIconPNG(bundlePath string) *string {
-	if err := objc.LoadFrameworks(); err != nil {
+	if err := loadObjCFrameworks(); err != nil {
 		return nil
 	}
 	runtime.LockOSThread()
@@ -317,29 +316,29 @@ func readNativeAppIconPNG(bundlePath string) *string {
 	defer iconDrawMu.Unlock()
 
 	var encoded string
-	objc.AutoreleasePool(func() {
-		wsCls := objc.Class("NSWorkspace")
-		repCls := objc.Class("NSBitmapImageRep")
-		ctxCls := objc.Class("NSGraphicsContext")
+	objcAutoreleasePool(func() {
+		wsCls := objcClass("NSWorkspace")
+		repCls := objcClass("NSBitmapImageRep")
+		ctxCls := objcClass("NSGraphicsContext")
 		if wsCls == 0 || repCls == 0 || ctxCls == 0 {
 			return
 		}
-		ws := pureobjc.ID(wsCls).Send(objc.Sel("sharedWorkspace"))
+		ws := pureobjc.ID(wsCls).Send(objcSel("sharedWorkspace"))
 		if ws == 0 {
 			return
 		}
-		nsPath := objc.NSString(bundlePath)
+		nsPath := objcNSString(bundlePath)
 		if nsPath == 0 {
 			return
 		}
-		img := ws.Send(objc.Sel("iconForFile:"), nsPath)
+		img := ws.Send(objcSel("iconForFile:"), nsPath)
 		if img == 0 {
 			return
 		}
 
 		const iconSize = 64
-		rep := pureobjc.ID(repCls).Send(objc.Sel("alloc")).Send(
-			objc.Sel("initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bytesPerRow:bitsPerPixel:"),
+		rep := pureobjc.ID(repCls).Send(objcSel("alloc")).Send(
+			objcSel("initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bytesPerRow:bitsPerPixel:"),
 			uintptr(0),
 			uintptr(iconSize),
 			uintptr(iconSize),
@@ -347,38 +346,39 @@ func readNativeAppIconPNG(bundlePath string) *string {
 			uintptr(4),
 			true,
 			false,
-			objc.NSString("NSCalibratedRGBColorSpace"),
+			objcNSString("NSCalibratedRGBColorSpace"),
 			uintptr(0),
 			uintptr(0),
 		)
 		if rep == 0 {
 			return
 		}
-		defer objc.Release(rep)
+		defer objcRelease(rep)
 
-		gfx := pureobjc.ID(ctxCls).Send(objc.Sel("graphicsContextWithBitmapImageRep:"), rep)
+		gfx := pureobjc.ID(ctxCls).Send(objcSel("graphicsContextWithBitmapImageRep:"), rep)
 		if gfx == 0 {
 			return
 		}
-		pureobjc.ID(ctxCls).Send(objc.Sel("saveGraphicsState"))
-		pureobjc.ID(ctxCls).Send(objc.Sel("setCurrentContext:"), gfx)
-		dstRect := objc.NSMakeRect(0, 0, iconSize, iconSize)
-		zeroRect := objc.NSMakeRect(0, 0, 0, 0)
+		pureobjc.ID(ctxCls).Send(objcSel("saveGraphicsState"))
+		pureobjc.ID(ctxCls).Send(objcSel("setCurrentContext:"), gfx)
+		dstRect := makeObjCRect(0, 0, iconSize, iconSize)
+		zeroRect := makeObjCRect(0, 0, 0, 0)
 		// NSCompositingOperationSourceOver = 2
-		img.Send(objc.Sel("drawInRect:fromRect:operation:fraction:"), dstRect, zeroRect, uintptr(2), float64(1.0))
-		gfx.Send(objc.Sel("flushGraphics"))
-		pureobjc.ID(ctxCls).Send(objc.Sel("restoreGraphicsState"))
+		img.Send(objcSel("drawInRect:fromRect:operation:fraction:"), dstRect, zeroRect, uintptr(2), float64(1.0))
+		gfx.Send(objcSel("flushGraphics"))
+		pureobjc.ID(ctxCls).Send(objcSel("restoreGraphicsState"))
 
-		pngData := rep.Send(objc.Sel("representationUsingType:properties:"), uintptr(nsBitmapFilePNG), pureobjc.ID(0))
+		pngData := rep.Send(objcSel("representationUsingType:properties:"), uintptr(nsBitmapFilePNG), pureobjc.ID(0))
 		if pngData == 0 {
 			return
 		}
-		length := objc.SendUintptr(pngData, objc.Sel("length"))
+		length := objcSendUintptr(pngData, objcSel("length"))
 		if length == 0 || length > maxIconImageBytes {
 			return
 		}
 		raw := make([]byte, length)
-		pngData.Send(objc.Sel("getBytes:length:"), uintptr(unsafe.Pointer(&raw[0])), length)
+		pngData.Send(objcSel("getBytes:length:"), unsafe.Pointer(&raw[0]), length)
+		runtime.KeepAlive(raw)
 		encoded = "data:image/png;base64," + base64.StdEncoding.EncodeToString(raw)
 	})
 	if encoded == "" {

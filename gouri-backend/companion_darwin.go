@@ -3,11 +3,11 @@
 package main
 
 import (
+	"runtime"
 	"sync"
 	"unsafe"
 
 	"github.com/choism4/gouri/pkg/plugin"
-	"github.com/choism4/gouri/pkg/runtime/darwin/objc"
 	pureobjc "github.com/ebitengine/purego/objc"
 )
 
@@ -36,7 +36,7 @@ var (
 
 func ensureTrayTargetClass() pureobjc.Class {
 	trayTargetOnce.Do(func() {
-		_ = objc.LoadFrameworks()
+		_ = loadObjCFrameworks()
 		cls, err := pureobjc.RegisterClass(
 			"NeoHtopTrayTarget",
 			pureobjc.GetClass("NSObject"),
@@ -44,7 +44,7 @@ func ensureTrayTargetClass() pureobjc.Class {
 			nil,
 			[]pureobjc.MethodDef{
 				{
-					Cmd: objc.Sel("onTrayClick:"),
+					Cmd: objcSel("onTrayClick:"),
 					Fn: func(self pureobjc.ID, _cmd pureobjc.SEL, _sender pureobjc.ID) {
 						trayTargetMu.RLock()
 						mgr := trayTargetOwners[self]
@@ -59,7 +59,7 @@ func ensureTrayTargetClass() pureobjc.Class {
 					},
 				},
 				{
-					Cmd: objc.Sel("onMenuOverview:"),
+					Cmd: objcSel("onMenuOverview:"),
 					Fn: func(self pureobjc.ID, _cmd pureobjc.SEL, _sender pureobjc.ID) {
 						trayTargetMu.RLock()
 						mgr := trayTargetOwners[self]
@@ -70,7 +70,7 @@ func ensureTrayTargetClass() pureobjc.Class {
 					},
 				},
 				{
-					Cmd: objc.Sel("onMenuOpenMain:"),
+					Cmd: objcSel("onMenuOpenMain:"),
 					Fn: func(self pureobjc.ID, _cmd pureobjc.SEL, _sender pureobjc.ID) {
 						trayTargetMu.RLock()
 						mgr := trayTargetOwners[self]
@@ -81,7 +81,7 @@ func ensureTrayTargetClass() pureobjc.Class {
 					},
 				},
 				{
-					Cmd: objc.Sel("onMenuQuit:"),
+					Cmd: objcSel("onMenuQuit:"),
 					Fn: func(self pureobjc.ID, _cmd pureobjc.SEL, _sender pureobjc.ID) {
 						trayTargetMu.RLock()
 						mgr := trayTargetOwners[self]
@@ -101,12 +101,12 @@ func ensureTrayTargetClass() pureobjc.Class {
 }
 
 func buildDarwinTrayMenu(target pureobjc.ID) pureobjc.ID {
-	menuCls := pureobjc.ID(objc.Class("NSMenu"))
-	itemCls := pureobjc.ID(objc.Class("NSMenuItem"))
+	menuCls := pureobjc.ID(objcClass("NSMenu"))
+	itemCls := pureobjc.ID(objcClass("NSMenuItem"))
 	if menuCls == 0 || itemCls == 0 {
 		return 0
 	}
-	menu := menuCls.Send(objc.Sel("alloc")).Send(objc.Sel("initWithTitle:"), objc.NSString("NeoHtop"))
+	menu := menuCls.Send(objcSel("alloc")).Send(objcSel("initWithTitle:"), objcNSString("NeoHtop"))
 	if menu == 0 {
 		return 0
 	}
@@ -119,29 +119,29 @@ func buildDarwinTrayMenu(target pureobjc.ID) pureobjc.ID {
 		{"Open NeoHtop", "onMenuOpenMain:"},
 		{"Quit NeoHtop", "onMenuQuit:"},
 	}
-	initItemSel := objc.Sel("initWithTitle:action:keyEquivalent:")
-	setTargetSel := objc.Sel("setTarget:")
-	addItemSel := objc.Sel("addItem:")
-	allocSel := objc.Sel("alloc")
+	initItemSel := objcSel("initWithTitle:action:keyEquivalent:")
+	setTargetSel := objcSel("setTarget:")
+	addItemSel := objcSel("addItem:")
+	allocSel := objcSel("alloc")
 
 	for i, e := range entries {
 		if i == 2 {
-			if sep := itemCls.Send(objc.Sel("separatorItem")); sep != 0 {
+			if sep := itemCls.Send(objcSel("separatorItem")); sep != 0 {
 				menu.Send(addItemSel, sep)
 			}
 		}
 		nsItem := itemCls.Send(allocSel).Send(
 			initItemSel,
-			objc.NSString(e.title),
-			objc.Sel(e.sel),
-			objc.NSString(""),
+			objcNSString(e.title),
+			objcSel(e.sel),
+			objcNSString(""),
 		)
 		if nsItem != 0 {
 			if target != 0 {
 				nsItem.Send(setTargetSel, target)
 			}
 			menu.Send(addItemSel, nsItem)
-			objc.Release(nsItem)
+			objcRelease(nsItem)
 		}
 	}
 	return menu
@@ -155,36 +155,36 @@ func (c *CompanionManager) handleTrayRightClickOnMain() bool {
 	if item == 0 || menu == 0 {
 		return false
 	}
-	nsAppCls := objc.Class("NSApplication")
+	nsAppCls := objcClass("NSApplication")
 	if nsAppCls == 0 {
 		return false
 	}
-	nsApp := pureobjc.ID(nsAppCls).Send(objc.Sel("sharedApplication"))
+	nsApp := pureobjc.ID(nsAppCls).Send(objcSel("sharedApplication"))
 	if nsApp == 0 {
 		return false
 	}
-	ev := nsApp.Send(objc.Sel("currentEvent"))
+	ev := nsApp.Send(objcSel("currentEvent"))
 	if ev == 0 {
 		return false
 	}
-	evType := objc.SendUintptr(ev, objc.Sel("type"))
-	modFlags := objc.SendUintptr(ev, objc.Sel("modifierFlags"))
+	evType := objcSendUintptr(ev, objcSel("type"))
+	modFlags := objcSendUintptr(ev, objcSel("modifierFlags"))
 	isRight := evType == nsEventTypeRightMouseDown || evType == nsEventTypeRightMouseUp || (modFlags&nsEventModifierFlagControl) != 0
 	if !isRight {
 		return false
 	}
 
-	popSel := objc.Sel("popUpStatusItemMenu:")
-	if objc.RespondsToSelector(item, popSel) {
+	popSel := objcSel("popUpStatusItemMenu:")
+	if objcRespondsToSelector(item, popSel) {
 		item.Send(popSel, menu)
 		return true
 	}
-	if btn := item.Send(objc.Sel("button")); btn != 0 {
-		bounds := objc.SendRect(btn, objc.Sel("bounds"))
+	if btn := item.Send(objcSel("button")); btn != 0 {
+		bounds := objcSendRect(btn, objcSel("bounds"))
 		menu.Send(
-			objc.Sel("popUpMenuPositioningItem:atLocation:inView:"),
+			objcSel("popUpMenuPositioningItem:atLocation:inView:"),
 			pureobjc.ID(0),
-			objc.NSMakePoint(0, bounds.Size.Height+4),
+			makeObjCPoint(0, bounds.Size.Height+4),
 			btn,
 		)
 	}
@@ -199,30 +199,30 @@ func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) err
 		return nil
 	}
 
-	objc.DispatchMainSync(func() {
-		objc.AutoreleasePool(func() {
+	objcDispatchMainSync(func() {
+		objcAutoreleasePool(func() {
 			c.mu.Lock()
 			defer c.mu.Unlock()
 
 			if enabled && c.tray.statusItem == 0 {
-				sbCls := objc.Class("NSStatusBar")
+				sbCls := objcClass("NSStatusBar")
 				if sbCls == 0 {
 					return
 				}
-				sb := pureobjc.ID(sbCls).Send(objc.Sel("systemStatusBar"))
+				sb := pureobjc.ID(sbCls).Send(objcSel("systemStatusBar"))
 				if sb == 0 {
 					return
 				}
-				item := sb.Send(objc.Sel("statusItemWithLength:"), float64(nsVariableStatusItemLength))
+				item := sb.Send(objcSel("statusItemWithLength:"), float64(nsVariableStatusItemLength))
 				if item == 0 {
 					return
 				}
-				objc.Retain(item)
+				objcRetain(item)
 
 				targetCls := ensureTrayTargetClass()
 				var target pureobjc.ID
 				if targetCls != 0 {
-					target = pureobjc.ID(targetCls).Send(objc.Sel("alloc")).Send(objc.Sel("init"))
+					target = pureobjc.ID(targetCls).Send(objcSel("alloc")).Send(objcSel("init"))
 					trayTargetMu.Lock()
 					trayTargetOwners[target] = c
 					trayTargetMu.Unlock()
@@ -230,26 +230,27 @@ func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) err
 
 				trayMenu := buildDarwinTrayMenu(target)
 
-				btn := item.Send(objc.Sel("button"))
+				btn := item.Send(objcSel("button"))
 				if btn != 0 {
 					pngBytes := buildGhostTemplatePNG()
-					if nsDataCls := objc.Class("NSData"); nsDataCls != 0 && len(pngBytes) > 0 {
-						nsData := pureobjc.ID(nsDataCls).Send(objc.Sel("dataWithBytes:length:"), uintptr(unsafe.Pointer(&pngBytes[0])), uintptr(len(pngBytes)))
-						if nsImgCls := objc.Class("NSImage"); nsImgCls != 0 && nsData != 0 {
-							nsImg := pureobjc.ID(nsImgCls).Send(objc.Sel("alloc")).Send(objc.Sel("initWithData:"), nsData)
+					if nsDataCls := objcClass("NSData"); nsDataCls != 0 && len(pngBytes) > 0 {
+						nsData := pureobjc.ID(nsDataCls).Send(objcSel("dataWithBytes:length:"), unsafe.Pointer(&pngBytes[0]), uintptr(len(pngBytes)))
+						runtime.KeepAlive(pngBytes)
+						if nsImgCls := objcClass("NSImage"); nsImgCls != 0 && nsData != 0 {
+							nsImg := pureobjc.ID(nsImgCls).Send(objcSel("alloc")).Send(objcSel("initWithData:"), nsData)
 							if nsImg != 0 {
-								nsImg.Send(objc.Sel("setSize:"), objc.NSMakeSize(16, 16))
-								nsImg.Send(objc.Sel("setTemplate:"), true)
-								btn.Send(objc.Sel("setImage:"), nsImg)
-								objc.Release(nsImg)
+								nsImg.Send(objcSel("setSize:"), makeObjCSize(16, 16))
+								nsImg.Send(objcSel("setTemplate:"), true)
+								btn.Send(objcSel("setImage:"), nsImg)
+								objcRelease(nsImg)
 							}
 						}
 					}
-					btn.Send(objc.Sel("setToolTip:"), objc.NSString("NeoHtop — system overview"))
+					btn.Send(objcSel("setToolTip:"), objcNSString("NeoHtop — system overview"))
 					if target != 0 {
-						btn.Send(objc.Sel("setTarget:"), target)
-						btn.Send(objc.Sel("setAction:"), objc.Sel("onTrayClick:"))
-						btn.Send(objc.Sel("sendActionOn:"), nsEventMaskLeftMouseUp|nsEventMaskRightMouseUp)
+						btn.Send(objcSel("setTarget:"), target)
+						btn.Send(objcSel("setAction:"), objcSel("onTrayClick:"))
+						btn.Send(objcSel("sendActionOn:"), nsEventMaskLeftMouseUp|nsEventMaskRightMouseUp)
 					}
 				}
 
@@ -258,23 +259,23 @@ func (c *CompanionManager) configurePlatform(enabled bool, keepRunning bool) err
 				c.tray.trayMenu = trayMenu
 				c.tray.trayEnabled = true
 			} else if !enabled && c.tray.statusItem != 0 {
-				if sbCls := objc.Class("NSStatusBar"); sbCls != 0 {
-					sb := pureobjc.ID(sbCls).Send(objc.Sel("systemStatusBar"))
+				if sbCls := objcClass("NSStatusBar"); sbCls != 0 {
+					sb := pureobjc.ID(sbCls).Send(objcSel("systemStatusBar"))
 					if sb != 0 {
-						sb.Send(objc.Sel("removeStatusItem:"), c.tray.statusItem)
+						sb.Send(objcSel("removeStatusItem:"), c.tray.statusItem)
 					}
 				}
-				objc.Release(c.tray.statusItem)
+				objcRelease(c.tray.statusItem)
 				c.tray.statusItem = 0
 				if c.tray.trayMenu != 0 {
-					objc.Release(c.tray.trayMenu)
+					objcRelease(c.tray.trayMenu)
 					c.tray.trayMenu = 0
 				}
 				if c.tray.trayTarget != 0 {
 					trayTargetMu.Lock()
 					delete(trayTargetOwners, c.tray.trayTarget)
 					trayTargetMu.Unlock()
-					objc.Release(c.tray.trayTarget)
+					objcRelease(c.tray.trayTarget)
 					c.tray.trayTarget = 0
 				}
 				c.tray.trayEnabled = false
@@ -299,8 +300,8 @@ func (c *CompanionManager) positionOverview() {
 
 	var x, y int
 	var hasPos bool
-	objc.DispatchMainSync(func() {
-		objc.AutoreleasePool(func() {
+	objcDispatchMainSync(func() {
+		objcAutoreleasePool(func() {
 			c.mu.Lock()
 			item := c.tray.statusItem
 			c.mu.Unlock()
@@ -309,12 +310,12 @@ func (c *CompanionManager) positionOverview() {
 			var screen pureobjc.ID
 
 			if item != 0 {
-				if btn := item.Send(objc.Sel("button")); btn != 0 {
-					btnWin := btn.Send(objc.Sel("window"))
+				if btn := item.Send(objcSel("button")); btn != 0 {
+					btnWin := btn.Send(objcSel("window"))
 					if btnWin != 0 {
-						btnBounds := objc.SendRect(btn, objc.Sel("bounds"))
-						winRect := pureobjc.Send[objc.NSRect](btn, objc.Sel("convertRect:toView:"), btnBounds, pureobjc.ID(0))
-						scrRect := objc.SendRectWithRect(btnWin, objc.Sel("convertRectToScreen:"), winRect)
+						btnBounds := objcSendRect(btn, objcSel("bounds"))
+						winRect := pureobjc.Send[objcRect](btn, objcSel("convertRect:toView:"), btnBounds, pureobjc.ID(0))
+						scrRect := objcSendRectWithRect(btnWin, objcSel("convertRectToScreen:"), winRect)
 						if scrRect.Size.Width > 0 {
 							anchor = &rect2D{
 								X: scrRect.Origin.X,
@@ -323,21 +324,21 @@ func (c *CompanionManager) positionOverview() {
 								H: scrRect.Size.Height,
 							}
 						}
-						screen = btnWin.Send(objc.Sel("screen"))
+						screen = btnWin.Send(objcSel("screen"))
 					}
 				}
 			}
 
 			if screen == 0 {
-				if scrCls := objc.Class("NSScreen"); scrCls != 0 {
-					screen = pureobjc.ID(scrCls).Send(objc.Sel("mainScreen"))
+				if scrCls := objcClass("NSScreen"); scrCls != 0 {
+					screen = pureobjc.ID(scrCls).Send(objcSel("mainScreen"))
 				}
 			}
 			if screen == 0 {
 				return
 			}
-			scrFrame := objc.SendRect(screen, objc.Sel("frame"))
-			visFrame := objc.SendRect(screen, objc.Sel("visibleFrame"))
+			scrFrame := objcSendRect(screen, objcSel("frame"))
+			visFrame := objcSendRect(screen, objcSel("visibleFrame"))
 			x, y = ComputeOverviewOrigin(
 				rect2D{scrFrame.Origin.X, scrFrame.Origin.Y, scrFrame.Size.Width, scrFrame.Size.Height},
 				rect2D{visFrame.Origin.X, visFrame.Origin.Y, visFrame.Size.Width, visFrame.Size.Height},
