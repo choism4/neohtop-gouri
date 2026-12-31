@@ -2,39 +2,43 @@
 
 Reproducible side-by-side measurements comparing upstream [`Abdenasser/neohtop`](https://github.com/Abdenasser/neohtop) (commit `dab34f5`, MIT License, Tauri v2.1 + SvelteKit) against a 100% Pure Go (`CGO_ENABLED=0`, zero stubs) Gouri backend rendering the exact unmodified upstream `src/` frontend.
 
+The Rust column and the earlier Gouri column are carried over unchanged from the earlier unthrottled run and were not re-run for `v0.13.0`. The 20-worktree Rust figures are calculated from the measured single-worktree `target/` sizes (`20 × 2.54 GiB` debug; `20 × 3.88 GiB` debug + release).
+
 ## Hardware & Toolchain
 
-- **Machine**: Apple M4 Pro, 12 CPU cores, 24 GiB unified memory, macOS (`darwin/arm64`)
-- **Rust**: `rustc 1.98.1`, `cargo 1.98.1`
+- **Machine**: Apple M4 Pro, 12 CPU cores, 24 GiB unified memory, macOS (`darwin/arm64`; `v0.13.0` measured on macOS `27.0.1`, build `26A434`)
+- **Machine Load (`v0.13.0`, `2026-12-31`)**: `10.50 / 9.52 / 8.19` before → `13.47 / 10.64 / 8.73` after (`uptime` 1m / 5m / 15m)
+- **Rust (prior run)**: `rustc 1.98.1`, `cargo 1.98.1`
 - **Go**: `go 1.26.0` (`CGO_ENABLED=0`)
 - **Node**: `v25.9.0`
 - **Frontend**: Identical SvelteKit production build (`GOURI=1 npm run build`, `0` lines changed in `src/`)
 
 ## Methodology
 
-- **Unthrottled Rust**: All 12 CPU cores enabled (`CARGO_BUILD_JOBS=12`), no compiler wrapper (`CARGO_BUILD_RUSTC_WRAPPER=""`), incremental compilation enabled for debug (`CARGO_INCREMENTAL=1`), crates pre-fetched (`cargo fetch`) so network I/O is excluded. Release uses upstream `src-tauri/Cargo.toml` `[profile.release]` (`lto = "fat"`, `codegen-units = 1`, `opt-level = 3`, `strip = true`, `panic = "abort"`).
+- **Unthrottled Rust (prior run)**: All 12 CPU cores enabled (`CARGO_BUILD_JOBS=12`), no compiler wrapper (`CARGO_BUILD_RUSTC_WRAPPER=""`), incremental compilation enabled for debug (`CARGO_INCREMENTAL=1`), crates pre-fetched (`cargo fetch`) so network I/O is excluded. Release uses upstream `src-tauri/Cargo.toml` `[profile.release]` (`lto = "fat"`, `codegen-units = 1`, `opt-level = 3`, `strip = true`, `panic = "abort"`).
 - **Pure Go Gouri**: Strict `CGO_ENABLED=0` (zero `import "C"`). Clean builds use a fresh empty `GOCACHE`. Release uses `-trimpath -ldflags="-s -w"`. Frontend assets are embedded directly into the binary via `//go:embed all:dist` (matching Tauri's `custom-protocol` asset embedding).
 - **1-Line Incremental Rebuild**: 3 consecutive trials modifying a single executable line inside `kill_process` (`src-tauri/src/commands.rs` vs `gouri-backend/main.go`); median reported.
+- **`v0.13.0` run (`2026-12-31`)**: 3 serialized trials per timing with pre-populated `GOMODCACHE` and a fresh empty `GOCACHE` per clean run (no windows opened, nothing launched). Combined debug + release `GOCACHE` measured by running clean debug followed by clean release in one fresh `GOCACHE`. Source file restored after the incremental trials.
 
 ## Side-by-Side Results
 
-| Metric | Rust Tauri v2 (`src-tauri/`) | Pure Go Gouri (`gouri-backend/`) | Comparison |
-| --- | ---: | ---: | ---: |
-| Frontend `src/` diff | baseline | **0 lines** | Identical UI |
-| Backend commands implemented | 18 / 18 | **18 / 18 (0 stubs)** | 100% parity |
-| Backend LOC (excl. tests) | 3,672 (Rust) | 3,601 (Go) | Comparable |
-| External dependencies | 514 Cargo packages (`Cargo.lock`) | **2 Go modules** (`gouri`, `purego`) | **257x fewer** |
-| Clean debug build | 37.36 s | **4.36 s** | **8.6x faster** |
-| 1-line incremental rebuild (median of 3) | 5.54 s (`6.29s / 5.43s / 5.54s`) | **0.39 s** (`0.40s / 0.38s / 0.39s`) | **14.3x faster** |
-| Clean stripped release build | 99.47 s | **4.10 s** | **24.3x faster** |
-| 1-worktree build cache (debug only) | 2.54 GiB (`2,601.0 MiB`) | **121.7 MiB** (shared `GOCACHE`) | **21.4x smaller** |
-| 1-worktree build cache (debug + release) | 3.88 GiB (`3,975.5 MiB`) | **245.9 MiB** (shared `GOCACHE`) | **16.2x smaller** |
-| 20-worktree build cache (debug only) | 50.8 GiB (`20 x target/`) | **121.7 MiB** (1 shared `GOCACHE`) | **427x smaller** |
-| 20-worktree build cache (debug + release) | 77.6 GiB (`20 x target/`) | **245.9 MiB** (1 shared `GOCACHE`) | **323x smaller** |
-| Debug binary size (w/ embedded frontend) | 82.63 MiB | **11.72 MiB** | **7.1x smaller** |
-| Stripped release binary size (w/ embedded frontend) | **5.75 MiB** (`lto=fat`) | 8.43 MiB (`-s -w`) | +2.68 MiB |
+| Metric | Rust Tauri v2 (`src-tauri/`, prior run) | Pure Go Gouri (prior baseline) | Pure Go Gouri `v0.13.0` (`2026-12-31`) | `v0.13.0` vs. Rust |
+| --- | ---: | ---: | ---: | ---: |
+| Frontend `src/` diff | baseline | 0 lines | 0 lines | Identical UI |
+| Backend commands implemented | 18 / 18 | 18 / 18 (0 stubs) | 18 / 18 (0 stubs) | 100% parity |
+| Backend LOC (excl. tests) | 3,672 (Rust) | 3,601 (Go) | — | — |
+| External dependencies | 514 Cargo packages (`Cargo.lock`) | 2 Go modules (`gouri`, `purego`) | 2 direct (`gouri`, `purego`) + 1 indirect (`golang.org/x/net`) | — |
+| Clean debug build | 37.36 s | 4.36 s | 10.51 s (median of 3: `10.51 / 10.83 / 10.22 s`) | **3.6× faster** |
+| 1-line incremental rebuild (median of 3) | 5.54 s (`6.29 / 5.43 / 5.54 s`) | 0.39 s (`0.40 / 0.38 / 0.39 s`) | 0.90 s (`0.90 / 1.23 / 0.86 s`) | **6.1× faster** |
+| Clean stripped release build | 99.47 s | 4.10 s | 10.39 s (median of 3: `10.39 / 11.13 / 9.72 s`) | **9.6× faster** |
+| 1-worktree build cache (debug only) | 2.54 GiB (`2,601.0 MiB`) | 121.7 MiB (shared `GOCACHE`) | 294.7 MiB (shared `GOCACHE`) | **8.8× smaller** |
+| 1-worktree build cache (debug + release) | 3.88 GiB (`3,975.5 MiB`) | 245.9 MiB (shared `GOCACHE`) | 584.5 MiB (shared `GOCACHE`) | **6.8× smaller** |
+| 20-worktree build cache (debug only) | 50.8 GiB (calculated: `20 × target/`) | 121.7 MiB (1 shared `GOCACHE`) | 294.7 MiB (1 shared `GOCACHE`) | **177× smaller** |
+| 20-worktree build cache (debug + release) | 77.6 GiB (calculated: `20 × target/`) | 245.9 MiB (1 shared `GOCACHE`) | 584.5 MiB (1 shared `GOCACHE`) | **136× smaller** |
+| Debug binary size (w/ embedded frontend) | 82.63 MiB | 11.72 MiB | 25.26 MiB (`26,490,194 B`) | **3.3× smaller** |
+| Stripped release binary size (w/ embedded frontend) | 5.75 MiB (`lto=fat`) | 8.43 MiB (`-s -w`) | 17.98 MiB (`18,857,010 B`) | **3.13× larger** (`+12.23 MiB`) |
 
-> Note on release binary size: Rust's `5.75 MiB` binary reflects `99.47s` of `lto = "fat"` + `codegen-units = 1` + `panic = "abort"`. Go produces an `8.43 MiB` self-contained binary (Go runtime + GC + embedded SvelteKit/LayerChart/Tailwind bundle) in `4.10s` with zero Cgo.
+> Note on release binary size and build times: Rust's `5.75 MiB` binary reflects `99.47 s` of `lto = "fat"` + `codegen-units = 1` + `panic = "abort"`. Gouri `v0.13.0` is larger than both Rust (`3.13× larger`, `+12.23 MiB`) and the prior Gouri baseline (`17.98 MiB` vs. `8.43 MiB`, matching the `v0.6.0` window-runtime rewrite). Its `v0.13.0` `GOCACHE` is also larger than the prior baseline (`2.42×` debug; `2.38×` debug + release), and build times were slower (`2.3×–2.5×`), measured under higher background load (`10.50 / 9.52 / 8.19` before → `13.47 / 10.64 / 8.73` after vs. unthrottled in the prior run). Gouri remains faster than the prior Rust run in all three build-time metrics.
 
 ## Command Parity Matrix (18 / 18, Zero Stubs)
 
